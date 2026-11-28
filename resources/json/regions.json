@@ -5160,9 +5160,29 @@
         "name": "Papua Barat"
     },
     {
+        "id": "id-pd",
+        "country_iso": "ID",
+        "name": "Papua Barat Daya"
+    },
+    {
+        "id": "id-pe",
+        "country_iso": "ID",
+        "name": "Papua Pegunungan"
+    },
+    {
         "id": "id-pp",
         "country_iso": "ID",
         "name": "Papua"
+    },
+    {
+        "id": "id-ps",
+        "country_iso": "ID",
+        "name": "Papua Selatan"
+    },
+    {
+        "id": "id-pt",
+        "country_iso": "ID",
+        "name": "Papua Tengah"
     },
     {
         "id": "id-ri",
