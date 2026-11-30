@@ -1,5 +1,12 @@
 # Changelog
 
+## v8.2.0 (2026-11-30)
+
+### What's new
+- Add the four Indonesian provinces created in 2022 [#1320](https://github.com/duncanmcclean/simple-commerce/issues/1320) by @FSA-G
+
+
+
 ## v8.1.2 (2026-11-05)
 
 ### What's fixed
