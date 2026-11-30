@@ -1,5 +1,12 @@
 # Changelog
 
+## v8.2.1 (2026-11-30)
+
+### What's fixed
+- Fix `CouponFieldtype` error when an order references a deleted coupon [#1323](https://github.com/duncanmcclean/simple-commerce/issues/1323) by @duncanmcclean
+
+
+
 ## v8.2.0 (2026-11-30)
 
 ### What's new
