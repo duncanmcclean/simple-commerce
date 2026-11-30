@@ -38,7 +38,9 @@ class CouponFieldtype extends Relationship
 
     public function toItemArray($id)
     {
-        $coupon = Coupon::find($id);
+        if (! $coupon = Coupon::find($id)) {
+            return $this->invalidItemArray($id);
+        }
 
         return [
             'id' => $coupon->id(),
@@ -52,14 +54,14 @@ class CouponFieldtype extends Relationship
             return;
         }
 
-        return collect($data)->map(function ($item) {
-            $coupon = Coupon::find($item);
-
-            return [
+        return collect($data)
+            ->map(fn ($item) => Coupon::find($item))
+            ->filter()
+            ->map(fn ($coupon) => [
                 'id' => $coupon->id(),
                 'title' => $coupon->code(),
                 'edit_url' => $coupon->editUrl(),
-            ];
-        });
+            ])
+            ->values();
     }
 }
