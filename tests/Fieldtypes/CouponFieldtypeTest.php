@@ -86,6 +86,17 @@ test('can return as item array', function () {
     ]);
 });
 
+/** @see https://github.com/duncanmcclean/simple-commerce/issues/1322 */
+test('can return as item array when coupon has been deleted', function () {
+    $toItemArray = $this->fieldtype->toItemArray('deleted');
+
+    $this->assertSame($toItemArray, [
+        'id' => 'deleted',
+        'title' => 'deleted',
+        'invalid' => true,
+    ]);
+});
+
 test('can preprocess index', function () {
     $preProcessIndex = $this->fieldtype->preProcessIndex('foo');
 
@@ -121,5 +132,18 @@ test('can preprocess with multiple countries', function () {
         'id' => 'rad',
         'title' => 'STATAMIC',
         'edit_url' => 'http://localhost/cp/simple-commerce/coupons/rad/edit',
+    ]);
+});
+
+/** @see https://github.com/duncanmcclean/simple-commerce/issues/1322 */
+test('can preprocess index when coupon has been deleted', function () {
+    $preProcessIndex = $this->fieldtype->preProcessIndex(['deleted', 'foo']);
+
+    expect($preProcessIndex)->toHaveCount(1);
+
+    $this->assertSame($preProcessIndex->first(), [
+        'id' => 'foo',
+        'title' => 'TUPLE',
+        'edit_url' => 'http://localhost/cp/simple-commerce/coupons/foo/edit',
     ]);
 });
