@@ -1,5 +1,12 @@
 # Changelog
 
+## v8.2.2 (2026-12-04)
+
+### What's fixed
+- Check permissions in coupon & tax controllers [#1326](https://github.com/duncanmcclean/simple-commerce/issues/1326) by @duncanmcclean
+
+
+
 ## v8.2.1 (2026-11-30)
 
 ### What's fixed
