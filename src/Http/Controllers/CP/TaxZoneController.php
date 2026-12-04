@@ -12,11 +12,16 @@ use Illuminate\Http\Request;
 use Statamic\CP\PublishForm;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Stache;
+use Statamic\Facades\User;
 
 class TaxZoneController
 {
     public function index(Request $request)
     {
+        if (! User::current()->can('view tax zones')) {
+            abort(403);
+        }
+
         return view('simple-commerce::cp.tax-zones.index', [
             'taxZones' => TaxZone::all(),
         ]);
@@ -24,6 +29,10 @@ class TaxZoneController
 
     public function create(Request $request)
     {
+        if (! User::current()->can('create tax zones')) {
+            abort(403);
+        }
+
         return PublishForm::make($this->blueprint())
             ->title('Create Tax Zone')
             ->icon(SimpleCommerce::svg('percentage'))
@@ -32,6 +41,10 @@ class TaxZoneController
 
     public function store(Request $request)
     {
+        if (! User::current()->can('create tax zones')) {
+            abort(403);
+        }
+
         $values = PublishForm::make($this->blueprint())->submit($request->all());
 
         $request->validate([
@@ -91,6 +104,10 @@ class TaxZoneController
 
     public function edit(Request $request, $taxZone)
     {
+        if (! User::current()->can('edit tax zones')) {
+            abort(403);
+        }
+
         $taxZone = TaxZone::find($taxZone);
 
         return PublishForm::make($this->blueprint())
@@ -106,6 +123,10 @@ class TaxZoneController
 
     public function update(Request $request, $taxZone)
     {
+        if (! User::current()->can('edit tax zones')) {
+            abort(403);
+        }
+
         $values = PublishForm::make($this->blueprint())->submit($request->all());
 
         $request->validate([
@@ -170,6 +191,10 @@ class TaxZoneController
 
     public function destroy(Request $request, $taxZone)
     {
+        if (! User::current()->can('delete tax zones')) {
+            abort(403);
+        }
+
         TaxZone::find($taxZone)->delete();
 
         return [

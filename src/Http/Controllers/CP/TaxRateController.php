@@ -11,11 +11,16 @@ use Illuminate\Support\Str;
 use Statamic\CP\PublishForm;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Stache;
+use Statamic\Facades\User;
 
 class TaxRateController
 {
     public function index(Request $request)
     {
+        if (! User::current()->can('view tax rates')) {
+            abort(403);
+        }
+
         return view('simple-commerce::cp.tax-rates.index', [
             'taxRates' => TaxRate::all(),
             'taxCategories' => TaxCategory::all(),
@@ -24,6 +29,10 @@ class TaxRateController
 
     public function create(Request $request)
     {
+        if (! User::current()->can('create tax rates')) {
+            abort(403);
+        }
+
         return PublishForm::make($this->blueprint())
             ->title('Create Tax Rate')
             ->icon(SimpleCommerce::svg('percentage'))
@@ -32,6 +41,10 @@ class TaxRateController
 
     public function store(Request $request)
     {
+        if (! User::current()->can('create tax rates')) {
+            abort(403);
+        }
+
         $values = PublishForm::make($this->blueprint())->submit($request->all());
 
         $taxRate = TaxRate::make()
@@ -49,6 +62,10 @@ class TaxRateController
 
     public function edit(Request $request, $taxRate)
     {
+        if (! User::current()->can('edit tax rates')) {
+            abort(403);
+        }
+
         $taxRate = TaxRate::find($taxRate);
 
         return PublishForm::make($this->blueprint())
@@ -65,6 +82,10 @@ class TaxRateController
 
     public function update(Request $request, $taxRate)
     {
+        if (! User::current()->can('edit tax rates')) {
+            abort(403);
+        }
+
         $values = PublishForm::make($this->blueprint())->submit($request->all());
 
         $taxRate = TaxRate::find($taxRate)
@@ -80,6 +101,10 @@ class TaxRateController
 
     public function destroy(Request $request, $taxRate)
     {
+        if (! User::current()->can('delete tax rates')) {
+            abort(403);
+        }
+
         TaxRate::find($taxRate)->delete();
 
         return [

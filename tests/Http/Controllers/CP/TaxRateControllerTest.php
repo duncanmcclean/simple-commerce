@@ -4,6 +4,8 @@ use DuncanMcClean\SimpleCommerce\Facades\TaxCategory;
 use DuncanMcClean\SimpleCommerce\Facades\TaxRate;
 use DuncanMcClean\SimpleCommerce\Facades\TaxZone;
 use Illuminate\Support\Facades\File;
+use Statamic\Facades\Role;
+use Statamic\Facades\User;
 
 beforeEach(function () {
     collect(File::allFiles(base_path('content/simple-commerce/tax-rates')))
@@ -116,3 +118,24 @@ test('can destroy tax rate', function () {
         ->delete('/cp/simple-commerce/tax/rates/uk-standard-products/delete')
         ->assertJson(['success' => true]);
 });
+
+test('cant access tax rates without permission', function (string $method, string $uri, string $permission) {
+    $permissions = collect(['view tax rates', 'edit tax rates', 'create tax rates', 'delete tax rates'])
+        ->reject($permission)
+        ->prepend('access cp')
+        ->all();
+
+    Role::make('restricted')->permissions($permissions)->save();
+
+    $this
+        ->actingAs(tap(User::make()->assignRole('restricted'))->save())
+        ->json($method, $uri)
+        ->assertForbidden();
+})->with([
+    ['get', '/cp/simple-commerce/tax/rates', 'view tax rates'],
+    ['get', '/cp/simple-commerce/tax/rates/create', 'create tax rates'],
+    ['post', '/cp/simple-commerce/tax/rates/create', 'create tax rates'],
+    ['get', '/cp/simple-commerce/tax/rates/abc/edit', 'edit tax rates'],
+    ['patch', '/cp/simple-commerce/tax/rates/abc/edit', 'edit tax rates'],
+    ['delete', '/cp/simple-commerce/tax/rates/abc/delete', 'delete tax rates'],
+]);

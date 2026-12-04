@@ -4,6 +4,8 @@ use DuncanMcClean\SimpleCommerce\Facades\TaxCategory;
 use DuncanMcClean\SimpleCommerce\Facades\TaxRate;
 use DuncanMcClean\SimpleCommerce\Facades\TaxZone;
 use Illuminate\Support\Facades\File;
+use Statamic\Facades\Role;
+use Statamic\Facades\User;
 
 beforeEach(function () {
     if (File::exists(base_path('content/simple-commerce/tax-categories'))) {
@@ -114,3 +116,24 @@ test('can destroy tax category and delete assosiated rates', function () {
 
     $this->assertFileDoesNotExist($taxRate->path());
 });
+
+test('cant access tax categories without permission', function (string $method, string $uri, string $permission) {
+    $permissions = collect(['view tax categories', 'edit tax categories', 'create tax categories', 'delete tax categories'])
+        ->reject($permission)
+        ->prepend('access cp')
+        ->all();
+
+    Role::make('restricted')->permissions($permissions)->save();
+
+    $this
+        ->actingAs(tap(User::make()->assignRole('restricted'))->save())
+        ->json($method, $uri)
+        ->assertForbidden();
+})->with([
+    ['get', '/cp/simple-commerce/tax/categories', 'view tax categories'],
+    ['get', '/cp/simple-commerce/tax/categories/create', 'create tax categories'],
+    ['post', '/cp/simple-commerce/tax/categories/create', 'create tax categories'],
+    ['get', '/cp/simple-commerce/tax/categories/abc/edit', 'edit tax categories'],
+    ['patch', '/cp/simple-commerce/tax/categories/abc/edit', 'edit tax categories'],
+    ['delete', '/cp/simple-commerce/tax/categories/abc/delete', 'delete tax categories'],
+]);

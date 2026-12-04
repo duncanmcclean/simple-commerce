@@ -4,6 +4,8 @@ use DuncanMcClean\SimpleCommerce\Facades\TaxCategory;
 use DuncanMcClean\SimpleCommerce\Facades\TaxRate;
 use DuncanMcClean\SimpleCommerce\Facades\TaxZone;
 use Illuminate\Support\Facades\File;
+use Statamic\Facades\Role;
+use Statamic\Facades\User;
 
 beforeEach(function () {
     collect(File::allFiles(base_path('content/simple-commerce/tax-zones')))
@@ -200,3 +202,24 @@ test('can destroy tax zone and delete assosiated rates', function () {
 
     $this->assertFileDoesNotExist($taxRate->path());
 });
+
+test('cant access tax zones without permission', function (string $method, string $uri, string $permission) {
+    $permissions = collect(['view tax zones', 'edit tax zones', 'create tax zones', 'delete tax zones'])
+        ->reject($permission)
+        ->prepend('access cp')
+        ->all();
+
+    Role::make('restricted')->permissions($permissions)->save();
+
+    $this
+        ->actingAs(tap(User::make()->assignRole('restricted'))->save())
+        ->json($method, $uri)
+        ->assertForbidden();
+})->with([
+    ['get', '/cp/simple-commerce/tax/zones', 'view tax zones'],
+    ['get', '/cp/simple-commerce/tax/zones/create', 'create tax zones'],
+    ['post', '/cp/simple-commerce/tax/zones/create', 'create tax zones'],
+    ['get', '/cp/simple-commerce/tax/zones/abc/edit', 'edit tax zones'],
+    ['patch', '/cp/simple-commerce/tax/zones/abc/edit', 'edit tax zones'],
+    ['delete', '/cp/simple-commerce/tax/zones/abc/delete', 'delete tax zones'],
+]);
