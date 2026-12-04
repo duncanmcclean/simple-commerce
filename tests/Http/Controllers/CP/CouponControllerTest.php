@@ -1,6 +1,8 @@
 <?php
 
 use DuncanMcClean\SimpleCommerce\Facades\Coupon;
+use Statamic\Facades\Role;
+use Statamic\Facades\User;
 
 beforeEach(function () {
     Coupon::all()->each->delete();
@@ -247,3 +249,23 @@ test('cant update coupon if type is percentage and value is greater than 100', f
     expect(50)->toBe($coupon->value());
     expect('Fifty Friday')->toBe($coupon->get('description'));
 });
+
+test('cant access coupons without permission', function (string $method, string $uri, string $permission) {
+    $permissions = collect(['view coupons', 'edit coupons', 'create coupons', 'delete coupons'])
+        ->reject($permission)
+        ->prepend('access cp')
+        ->all();
+
+    Role::make('restricted')->permissions($permissions)->save();
+
+    $this
+        ->actingAs(tap(User::make()->assignRole('restricted'))->save())
+        ->json($method, $uri)
+        ->assertForbidden();
+})->with([
+    ['get', '/cp/simple-commerce/coupons', 'view coupons'],
+    ['get', '/cp/simple-commerce/coupons/create', 'create coupons'],
+    ['post', '/cp/simple-commerce/coupons', 'create coupons'],
+    ['get', '/cp/simple-commerce/coupons/abc/edit', 'edit coupons'],
+    ['patch', '/cp/simple-commerce/coupons/abc', 'edit coupons'],
+]);

@@ -7,6 +7,7 @@ use DuncanMcClean\SimpleCommerce\Facades\Coupon;
 use Illuminate\Http\Request;
 use Statamic\CP\PublishForm;
 use Statamic\Facades\Scope;
+use Statamic\Facades\User;
 use Statamic\Support\Arr;
 use Statamic\Support\Str;
 
@@ -14,6 +15,10 @@ class CouponController
 {
     public function index(Request $request)
     {
+        if (! User::current()->can('view coupons')) {
+            abort(403);
+        }
+
         $columns = CouponBlueprint::getBlueprint()
             ->fields()
             ->items()
@@ -46,6 +51,10 @@ class CouponController
 
     public function create(Request $request)
     {
+        if (! User::current()->can('create coupons')) {
+            abort(403);
+        }
+
         $blueprint = CouponBlueprint::getBlueprint();
         $blueprint = $blueprint->removeField('redeemed');
 
@@ -57,6 +66,10 @@ class CouponController
 
     public function store(Request $request)
     {
+        if (! User::current()->can('create coupons')) {
+            abort(403);
+        }
+
         $values = PublishForm::make(CouponBlueprint::getBlueprint())->submit($request->all());
 
         $coupon = Coupon::make()
@@ -74,6 +87,10 @@ class CouponController
 
     public function edit(Request $request, $coupon)
     {
+        if (! User::current()->can('edit coupons')) {
+            abort(403);
+        }
+
         $coupon = Coupon::find($coupon);
 
         if (! $coupon) {
@@ -90,6 +107,10 @@ class CouponController
 
     public function update(Request $request, $coupon)
     {
+        if (! User::current()->can('edit coupons')) {
+            abort(403);
+        }
+
         $values = PublishForm::make(CouponBlueprint::getBlueprint())->submit($request->all());
 
         $coupon = Coupon::find($coupon);
