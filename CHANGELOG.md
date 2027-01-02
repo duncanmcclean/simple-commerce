@@ -1,5 +1,14 @@
 # Changelog
 
+## v8.2.3 (2027-01-02)
+
+### What's fixed
+- Register coupon and tax classes as serializable [#1328](https://github.com/duncanmcclean/simple-commerce/issues/1328) by @duncanmcclean
+- Harden checkout completion and refund handling [#1331](https://github.com/duncanmcclean/simple-commerce/issues/1331) by @duncanmcclean
+- Bump shivammathur/setup-php from 2.40.0 to 2.41.0 [#1330](https://github.com/duncanmcclean/simple-commerce/issues/1330) by @dependabot
+
+
+
 ## v8.2.2 (2026-12-04)
 
 ### What's fixed
