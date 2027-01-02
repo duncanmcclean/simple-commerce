@@ -134,6 +134,10 @@ abstract class BaseGateway
      */
     public function markOrderAsPaid(Order $order, array $data = []): bool
     {
+        if (! $order->resource()) {
+            $order->save();
+        }
+
         $payment = $this->payments[$order->id()] ?? [];
         $gatewayData = $order->gatewayData()?->data()?->all();
 
