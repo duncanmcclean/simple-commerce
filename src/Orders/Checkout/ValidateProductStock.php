@@ -16,7 +16,7 @@ class ValidateProductStock
     public function handle(Order $order, Closure $next)
     {
         $order->lineItems()
-            ->each(function (LineItem $lineItem) use (&$order) {
+            ->each(function (LineItem $lineItem) use (&$order): void {
                 $product = $lineItem->product();
 
                 // Multi-site: Is the Stock field not localised? If so, we want the origin

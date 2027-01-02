@@ -14,11 +14,11 @@ use Illuminate\Support\Facades\Event;
 
 uses(SetupCollections::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->setupCollections();
 });
 
-test('can mark order as paid with offsite gateway', function () {
+test('can mark order as paid with offsite gateway', function (): void {
     Event::fake();
 
     $fakeGateway = new FakeOffsiteGateway;
@@ -55,7 +55,7 @@ test('can mark order as paid with offsite gateway', function () {
     expect(9)->toBe($product->fresh()->stock());
 });
 
-test('can mark order as paid with offsite gateway and ensure gateway is set in order paid event', function () {
+test('can mark order as paid with offsite gateway and ensure gateway is set in order paid event', function (): void {
     Event::fake();
 
     $fakeGateway = new FakeOffsiteGateway;
@@ -94,7 +94,7 @@ test('can mark order as paid with offsite gateway and ensure gateway is set in o
     expect(9)->toBe($product->fresh()->stock());
 });
 
-test('can mark order as paid with onsite gateway', function () {
+test('can mark order as paid with onsite gateway', function (): void {
     Event::fake();
 
     $fakeGateway = new FakeOnsiteGateway;
@@ -127,7 +127,7 @@ test('can mark order as paid with onsite gateway', function () {
     Event::assertDispatched(PaymentStatusUpdated::class);
 });
 
-test('can mark order as paid with onsite gateway and ensure gateway is set in order paid event', function () {
+test('can mark order as paid with onsite gateway and ensure gateway is set in order paid event', function (): void {
     Event::fake();
 
     $fakeGateway = new FakeOnsiteGateway;
@@ -162,7 +162,7 @@ test('can mark order as paid with onsite gateway and ensure gateway is set in or
     });
 });
 
-test('preserves custom gateway payment data while refreshing the order', function (bool $exhausted) {
+test('preserves custom gateway payment data while refreshing the order', function (bool $exhausted): void {
     Event::fake();
 
     $coupon = Coupon::make()
@@ -214,7 +214,7 @@ test('preserves custom gateway payment data while refreshing the order', functio
     expect($order->status())->toBe($exhausted ? OrderStatus::Cancelled : OrderStatus::Placed);
 })->with(['available coupon' => false, 'exhausted coupon' => true]);
 
-test('only completes the available coupon uses and refunds other payments once', function () {
+test('only completes the available coupon uses and refunds other payments once', function (): void {
     Event::fake();
 
     $coupon = Coupon::make()
@@ -270,7 +270,7 @@ test('only completes the available coupon uses and refunds other payments once',
     Event::assertNotDispatched(PaymentStatusUpdated::class, fn ($event) => $event->paymentStatus === PaymentStatus::Paid && $event->order->id() !== $orders->first()->id());
 });
 
-test('keeps unconfirmed refunds cancelled and records a warning without retrying the payment', function (string $result) {
+test('keeps unconfirmed refunds cancelled and records a warning without retrying the payment', function (string $result): void {
     Event::fake();
 
     $coupon = Coupon::make()

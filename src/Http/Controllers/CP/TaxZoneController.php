@@ -51,7 +51,7 @@ class TaxZoneController
             'country.0' => [
                 'required',
                 new CountryExists,
-                function ($attribute, $value, $fail) use ($request) {
+                function ($attribute, $value, $fail) use ($request): void {
                     if (! $request->region) {
                         $taxZoneWithCountryAlreadyExists = TaxZone::all()
                             ->where('country', $value)
@@ -69,7 +69,7 @@ class TaxZoneController
             'region' => [
                 'nullable',
                 new RegionExists,
-                function ($attribute, $value, $fail) use ($request) {
+                function ($attribute, $value, $fail) use ($request): void {
                     $taxZoneWithCountryAndRegionAlreadyExists = TaxZone::all()
                         ->where('country', $request->country[0] ?? null)
                         ->where('region', $value)
@@ -133,7 +133,7 @@ class TaxZoneController
             'country.0' => [
                 'required',
                 new CountryExists,
-                function ($attribute, $value, $fail) use ($request) {
+                function ($attribute, $value, $fail) use ($request): void {
                     if (! $request->region) {
                         $taxZoneWithCountryAlreadyExists = TaxZone::all()
                             ->where('country', $value)
@@ -154,7 +154,7 @@ class TaxZoneController
             'region' => [
                 'nullable',
                 new RegionExists,
-                function ($attribute, $value, $fail) use ($request) {
+                function ($attribute, $value, $fail) use ($request): void {
                     $taxZoneWithCountryAndRegionAlreadyExists = TaxZone::all()
                         ->where('country', $request->country[0] ?? null)
                         ->where('region', $value)

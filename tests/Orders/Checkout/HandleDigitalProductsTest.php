@@ -14,11 +14,11 @@ use Statamic\Facades\Stache;
 
 uses(SetupCollections::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useBasicTaxEngine();
 });
 
-it('can handle digital products in order', function () {
+it('can handle digital products in order', function (): void {
     Notification::fake();
 
     Config::set('simple-commerce.notifications', [
@@ -79,7 +79,7 @@ it('can handle digital products in order', function () {
     );
 });
 
-it('can handle digital products in order with product variants', function () {
+it('can handle digital products in order with product variants', function (): void {
     Notification::fake();
 
     Config::set('simple-commerce.notifications', [

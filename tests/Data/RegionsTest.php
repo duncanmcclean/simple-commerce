@@ -2,7 +2,7 @@
 
 use DuncanMcClean\SimpleCommerce\Regions;
 
-test('indonesia has 38 provinces', function () {
+test('indonesia has 38 provinces', function (): void {
     $regions = Regions::findByCountry(['iso' => 'ID']);
 
     expect($regions)->toHaveCount(38);

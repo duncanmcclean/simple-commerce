@@ -4,7 +4,7 @@ use DuncanMcClean\SimpleCommerce\Products\DigitalProducts\LicenseKeyRepository;
 
 $repository = app(LicenseKeyRepository::class);
 
-it('can generate license key', function () use ($repository) {
+it('can generate license key', function () use ($repository): void {
     $key = $repository->generate();
 
     $this->assertIsString($key);

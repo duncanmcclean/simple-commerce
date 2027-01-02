@@ -13,10 +13,10 @@ use Statamic\Facades\Stache;
 uses(SetupCollections::class);
 uses(RefreshContent::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useBasicTaxEngine();
 
-    Event::listen(EntryBlueprintFound::class, function ($event) {
+    Event::listen(EntryBlueprintFound::class, function ($event): void {
         $event->blueprint->ensureField('product_variants', ['type' => 'product_variants']);
     });
 
@@ -42,7 +42,7 @@ beforeEach(function () {
     $this->product->save();
 });
 
-afterEach(function () {
+afterEach(function (): void {
     Storage::disk('test')->delete('manual.pdf');
 });
 
@@ -67,7 +67,7 @@ function makeOrderWithVariantDownload($product, array $downloadHistory = [], Pay
     return $order;
 }
 
-it('downloads a variant and records the download history', function () {
+it('downloads a variant and records the download history', function (): void {
     $order = makeOrderWithVariantDownload($this->product);
     $lineItem = $order->lineItems()->first();
 
@@ -83,7 +83,7 @@ it('downloads a variant and records the download history', function () {
     expect($order->fresh()->lineItems()->first()->metadata()->get('download_history'))->toHaveCount(1);
 });
 
-it('refuses to download a variant once its download limit has been reached', function () {
+it('refuses to download a variant once its download limit has been reached', function (): void {
     $order = makeOrderWithVariantDownload($this->product, [
         ['timestamp' => now()->timestamp, 'ip_address' => '127.0.0.1'],
     ]);
@@ -101,7 +101,7 @@ it('refuses to download a variant once its download limit has been reached', fun
     expect($order->fresh()->lineItems()->first()->metadata()->get('download_history'))->toHaveCount(1);
 });
 
-it('refuses to download a variant when the order has not been paid', function () {
+it('refuses to download a variant when the order has not been paid', function (): void {
     $order = makeOrderWithVariantDownload($this->product, paymentStatus: PaymentStatus::Unpaid);
     $lineItem = $order->lineItems()->first();
 

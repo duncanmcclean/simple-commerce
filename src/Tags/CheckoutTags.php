@@ -37,7 +37,7 @@ class CheckoutTags extends SubTag
 
                     return true;
                 })
-                ->each(function ($gateway) use (&$cart, &$data) {
+                ->each(function ($gateway) use (&$cart, &$data): void {
                     $gatewayInstance = Gateway::use($gateway['handle'])
                         ->withRedirectUrl($this->params->get('redirect') ?? request()->path())
                         ->withErrorRedirectUrl($this->params->get('error_redirect') ?? request()->path());
@@ -93,7 +93,7 @@ class CheckoutTags extends SubTag
         if ($cart->grandTotal() === 0) {
             try {
                 Cache::lock("simple-commerce:order:{$cart->id()}", 120)
-                    ->block(15, function () use ($cart) {
+                    ->block(15, function () use ($cart): void {
                         $cart->fresh();
 
                         if ($cart->status() === OrderStatus::Cancelled) {

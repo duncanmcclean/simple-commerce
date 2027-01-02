@@ -7,7 +7,7 @@ use DuncanMcClean\SimpleCommerce\Facades\Coupon;
 use DuncanMcClean\SimpleCommerce\Facades\Customer;
 use Statamic\Facades\Stache;
 
-test('can create', function () {
+test('can create', function (): void {
     $create = Coupon::make()
         ->code('test')
         ->type('percentage')
@@ -30,7 +30,7 @@ test('can create', function () {
     expect('qux')->toBe($create->get('baz'));
 });
 
-test('can find by id', function () {
+test('can find by id', function (): void {
     $create = Coupon::make()
         ->id('this-is-a-test-id')
         ->code('test')
@@ -55,7 +55,7 @@ test('can find by id', function () {
     expect('qux')->toBe($create->get('baz'));
 });
 
-test('can find by code', function () {
+test('can find by code', function (): void {
     $create = Coupon::make()
         ->id('this-is-a-test-id')
         ->code('test')
@@ -80,7 +80,7 @@ test('can find by code', function () {
     expect('qux')->toBe($create->get('baz'));
 });
 
-test('can update', function () {
+test('can update', function (): void {
     $create = Coupon::make()
         ->id('this-is-a-test-id')
         ->code('test')
@@ -109,7 +109,7 @@ test('can update', function () {
     expect('qux')->toBe($create->get('baz'));
 });
 
-test('can delete', function () {
+test('can delete', function (): void {
     $create = Coupon::make()
         ->id('this-is-a-test-id')
         ->code('test')
@@ -129,7 +129,7 @@ test('can delete', function () {
     $this->assertFileDoesNotExist($create->path());
 });
 
-test('redeems only the available uses even with stale coupon instances', function () {
+test('redeems only the available uses even with stale coupon instances', function (): void {
     $coupon = Coupon::make()
         ->code('limited')
         ->type('fixed')
@@ -147,7 +147,7 @@ test('redeems only the available uses even with stale coupon instances', functio
     expect($coupon->fresh()->get('redeemed'))->toBe(3);
 });
 
-test('redeems coupons without a maximum', function () {
+test('redeems coupons without a maximum', function (): void {
     $coupon = Coupon::make()
         ->code('unlimited')
         ->type('fixed')
@@ -160,7 +160,7 @@ test('redeems coupons without a maximum', function () {
     expect($coupon->fresh()->get('redeemed'))->toBe(51);
 });
 
-test('is valid when limited to certain products when product is in cart', function () {
+test('is valid when limited to certain products when product is in cart', function (): void {
     [$product, $order] = buildCartWithProducts();
 
     $coupon = Coupon::make()
@@ -181,7 +181,7 @@ test('is valid when limited to certain products when product is in cart', functi
     expect($isValid)->toBeTrue();
 });
 
-test('is not valid when limited to certain products when products are not in the cart', function () {
+test('is not valid when limited to certain products when products are not in the cart', function (): void {
     [$product, $order] = buildCartWithProducts();
 
     $coupon = Coupon::make()
@@ -204,7 +204,7 @@ test('is not valid when limited to certain products when products are not in the
     expect($isValid)->toBeFalse();
 });
 
-test('is valid when limited to certain customers and current customer is in allow list', function () {
+test('is valid when limited to certain customers and current customer is in allow list', function (): void {
     [$product, $order] = buildCartWithProducts();
 
     $customer = Customer::make()
@@ -238,7 +238,7 @@ test('is valid when limited to certain customers and current customer is in allo
     expect($isValid)->toBeTrue();
 });
 
-test('is not valid when limited to customers and current customer is not in allow list', function () {
+test('is not valid when limited to customers and current customer is not in allow list', function (): void {
     [$product, $order] = buildCartWithProducts();
 
     $customer = Customer::make()
@@ -272,7 +272,7 @@ test('is not valid when limited to customers and current customer is not in allo
     expect($isValid)->toBeFalse();
 });
 
-test('is not valid before coupon valid_from timestamp', function () {
+test('is not valid before coupon valid_from timestamp', function (): void {
     [$product, $order] = buildCartWithProducts();
 
     $coupon = Coupon::make()
@@ -294,7 +294,7 @@ test('is not valid before coupon valid_from timestamp', function () {
     expect($isValid)->toBeFalse();
 });
 
-test('is not valid after coupon has expired', function () {
+test('is not valid after coupon has expired', function (): void {
     [$product, $order] = buildCartWithProducts();
 
     $coupon = Coupon::make()
@@ -316,7 +316,7 @@ test('is not valid after coupon has expired', function () {
     expect($isValid)->toBeFalse();
 });
 
-test('is valid for customer where email matches domain', function () {
+test('is valid for customer where email matches domain', function (): void {
     [$product, $order] = buildCartWithProducts();
 
     $customer = Customer::make()
@@ -349,7 +349,7 @@ test('is valid for customer where email matches domain', function () {
     expect($isValid)->toBeTrue();
 });
 
-test('is not valid for customer where email does not match domain', function () {
+test('is not valid for customer where email does not match domain', function (): void {
     [$product, $order] = buildCartWithProducts();
 
     $customer = Customer::make()

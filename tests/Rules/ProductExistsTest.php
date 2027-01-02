@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Validator;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
 
-it('passes if entry exists', function () {
+it('passes if entry exists', function (): void {
     Collection::make('products')->save();
 
     $entry = Entry::make()
@@ -22,7 +22,7 @@ it('passes if entry exists', function () {
     expect($validate->fails())->toBeFalse();
 });
 
-it('fails if entry does not exist', function () {
+it('fails if entry does not exist', function (): void {
     $validate = Validator::make([
         'entry' => 'wippers',
     ], [

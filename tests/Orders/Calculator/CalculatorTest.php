@@ -14,13 +14,13 @@ use function PHPUnit\Framework\assertTrue;
 
 uses(SetupCollections::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useBasicTaxEngine();
 });
 
 uses()->group('calculator');
 
-test('does not calculate totals if order is paid', function () {
+test('does not calculate totals if order is paid', function (): void {
     $product = Product::make()->price(500);
     $product->save();
 
@@ -56,7 +56,7 @@ test('does not calculate totals if order is paid', function () {
     expect(123)->toBe($calculate->lineItems()->first()->total());
 });
 
-test('ensure tax is included when using coupon', function () {
+test('ensure tax is included when using coupon', function (): void {
     Config::set('simple-commerce.sites.default.tax.rate', 20);
     Config::set('simple-commerce.sites.default.shipping.methods', []);
 

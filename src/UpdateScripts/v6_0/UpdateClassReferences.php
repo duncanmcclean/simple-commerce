@@ -25,10 +25,10 @@ class UpdateClassReferences extends UpdateScript
 
     protected function updateReferencesToGateways(): self
     {
-        Order::query()->whereNotNull('gateway')->chunk(100, function (Collection $orders) {
+        Order::query()->whereNotNull('gateway')->chunk(100, function (Collection $orders): void {
             $orders
                 ->filter(fn (OrderContract $order) => str_contains(Arr::get($order->gateway, 'use'), '\\'))
-                ->each(function (OrderContract $order) {
+                ->each(function (OrderContract $order): void {
                     $class = Arr::get($order->gateway, 'use');
 
                     // Adjust the class name before new'ing it up since the namespace has changed.
@@ -48,7 +48,7 @@ class UpdateClassReferences extends UpdateScript
 
     protected function updateReferencesToShippingMethods(): self
     {
-        Order::query()->whereNotNull('shipping_method')->chunk(100, function (Collection $orders) {
+        Order::query()->whereNotNull('shipping_method')->chunk(100, function (Collection $orders): void {
             $orders
                 ->filter(function (OrderContract $order) {
                     $shippingMethod = is_array($order->get('shipping_method'))
@@ -57,7 +57,7 @@ class UpdateClassReferences extends UpdateScript
 
                     return str_contains($shippingMethod, '\\');
                 })
-                ->each(function (OrderContract $order) {
+                ->each(function (OrderContract $order): void {
                     $class = is_array($order->get('shipping_method'))
                         ? Arr::first($order->get('shipping_method'))
                         : $order->get('shipping_method');

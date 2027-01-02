@@ -8,7 +8,7 @@ use Statamic\Facades\User;
 
 uses(SetupCollections::class, RefreshContent::class);
 
-test('customer tags require authenticated ownership', function (string $template, string $expected, ?string $email, bool $users) {
+test('customer tags require authenticated ownership', function (string $template, string $expected, ?string $email, bool $users): void {
     if ($users) {
         setupUserCustomerRepository();
     }

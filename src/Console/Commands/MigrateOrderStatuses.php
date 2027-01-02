@@ -63,7 +63,7 @@ class MigrateOrderStatuses extends Command
                 // If we've already migrated the order, we don't need to do it again.
                 return $entry->has('order_status') && $entry->has('payment_status');
             })
-            ->each(function ($entry) {
+            ->each(function ($entry): void {
                 if ($entry->get('is_paid') === true) {
                     $entry->set('order_status', OrderStatus::Placed->value);
                     $entry->set('payment_status', PaymentStatus::Paid->value);
@@ -106,8 +106,8 @@ class MigrateOrderStatuses extends Command
         Artisan::call('migrate');
 
         OrderModel::query()
-            ->chunk(200, function ($orders) {
-                $orders->each(function (OrderModel $model) {
+            ->chunk(200, function ($orders): void {
+                $orders->each(function (OrderModel $model): void {
                     if ($model->is_paid) {
                         $model->order_status = OrderStatus::Placed->value;
                         $model->payment_status = PaymentStatus::Paid->value;

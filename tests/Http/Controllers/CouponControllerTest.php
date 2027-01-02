@@ -10,18 +10,18 @@ use Statamic\Facades\Stache;
 
 uses(SetupCollections::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     Stache::store('simple-commerce-coupons')->clear();
 
     collect(File::allFiles(base_path('content/simple-commerce/coupons')))
-        ->each(function ($file) {
+        ->each(function ($file): void {
             File::delete($file);
         });
 
     $this->useBasicTaxEngine();
 });
 
-test('can store coupon', function () {
+test('can store coupon', function (): void {
     Event::fake();
 
     [$product, $cart] = buildCartWithProducts();
@@ -61,7 +61,7 @@ test('can store coupon', function () {
     });
 });
 
-test('can store coupon and request json response', function () {
+test('can store coupon and request json response', function (): void {
     Event::fake();
 
     [$product, $cart] = buildCartWithProducts();
@@ -111,7 +111,7 @@ test('can store coupon and request json response', function () {
         ->assertJsonMissingPath('cart.customer_id');
 });
 
-test('cant store invalid coupon', function () {
+test('cant store invalid coupon', function (): void {
     [$product, $cart] = buildCartWithProducts();
 
     $coupon = Coupon::make()
@@ -146,7 +146,7 @@ test('cant store invalid coupon', function () {
     expect(00)->toBe($cart->couponTotal());
 });
 
-test('cant store coupon that does not exist', function () {
+test('cant store coupon that does not exist', function (): void {
     [$product, $cart] = [$product, $cart] = buildCartWithProducts();
 
     $data = [
@@ -166,7 +166,7 @@ test('cant store coupon that does not exist', function () {
     $this->assertNull($cart->coupon(), 0000);
 });
 
-test('can destroy coupon', function () {
+test('can destroy coupon', function (): void {
     [$product, $cart] = buildCartWithProducts();
 
     $coupon = Coupon::make()
@@ -198,7 +198,7 @@ test('can destroy coupon', function () {
     expect(00)->toBe($cart->couponTotal());
 });
 
-test('can destroy coupon and request json', function () {
+test('can destroy coupon and request json', function (): void {
     [$product, $cart] = buildCartWithProducts();
 
     $coupon = Coupon::make()

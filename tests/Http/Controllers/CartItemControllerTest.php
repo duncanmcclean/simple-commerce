@@ -17,11 +17,11 @@ use Statamic\Facades\User;
 uses(SetupCollections::class);
 uses(RefreshContent::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useBasicTaxEngine();
 });
 
-test('can store item', function () {
+test('can store item', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -50,7 +50,7 @@ test('can store item', function () {
     expect(json_encode($cart->lineItems()->toArray()))->toContain($product->id);
 });
 
-test('can store item and request json', function () {
+test('can store item and request json', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -84,7 +84,7 @@ test('can store item and request json', function () {
     expect(json_encode($cart->lineItems()->toArray()))->toContain($product->id);
 });
 
-test('can store item with extra data', function () {
+test('can store item with extra data', function (): void {
     Config::set('simple-commerce.field_whitelist.line_items', ['foo']);
 
     $product = Product::make()
@@ -118,7 +118,7 @@ test('can store item with extra data', function () {
     $this->assertArrayHasKey('foo', $cart->lineItems()->first()->metadata()->toArray());
 });
 
-test('cant store item with extra data if fields not whitelisted in config', function () {
+test('cant store item with extra data if fields not whitelisted in config', function (): void {
     Config::set('simple-commerce.field_whitelist.line_items', []);
 
     $product = Product::make()
@@ -152,7 +152,7 @@ test('cant store item with extra data if fields not whitelisted in config', func
     $this->assertArrayNotHasKey('foo', $cart->lineItems()->first()->metadata());
 });
 
-test('can store item and ensure custom form request is used', function () {
+test('can store item and ensure custom form request is used', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -176,7 +176,7 @@ test('can store item and ensure custom form request is used', function () {
     $response->assertSessionHasErrors('smth');
 });
 
-test('can store item with variant', function () {
+test('can store item with variant', function (): void {
     $product = Product::make()
         ->data([
             'title' => 'Dog Food',
@@ -229,7 +229,7 @@ test('can store item with variant', function () {
 });
 
 // https://github.com/duncanmcclean/simple-commerce/issues/867
-test('cant store item without variant when product is a variant product', function () {
+test('cant store item without variant when product is a variant product', function (): void {
     $product = Product::make()
         ->data([
             'title' => 'Dog Food',
@@ -272,7 +272,7 @@ test('cant store item without variant when product is a variant product', functi
         ->assertSessionHasErrors('variant');
 });
 
-test('can store item with metadata where metadata is unique', function () {
+test('can store item with metadata where metadata is unique', function (): void {
     Config::set('simple-commerce.cart.unique_metadata', true);
     Config::set('simple-commerce.field_whitelist.line_items', ['foo', 'barz']);
 
@@ -337,7 +337,7 @@ test('can store item with metadata where metadata is unique', function () {
     Config::set('simple-commerce.cart.unique_metadata', false);
 });
 
-test('can store item with metadata where metadata is not unique', function () {
+test('can store item with metadata where metadata is not unique', function (): void {
     Config::set('simple-commerce.cart.unique_metadata', true);
     Config::set('simple-commerce.field_whitelist.line_items', ['foo', 'bar']);
 
@@ -397,7 +397,7 @@ test('can store item with metadata where metadata is not unique', function () {
     Config::set('simple-commerce.cart.unique_metadata', false);
 });
 
-test('can store item with existing cart', function () {
+test('can store item with existing cart', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -430,7 +430,7 @@ test('can store item with existing cart', function () {
     expect(json_encode($cart->lineItems()->toArray()))->toContain($product->id);
 });
 
-test('can store item and ensure the quantity is not more than stock', function () {
+test('can store item and ensure the quantity is not more than stock', function (): void {
     $product = Product::make()
         ->price(1567)
         ->stock(2)
@@ -456,7 +456,7 @@ test('can store item and ensure the quantity is not more than stock', function (
         ->assertSessionHasErrors();
 });
 
-test('can store item with variant and ensure the quantity is not more than stock', function () {
+test('can store item with variant and ensure the quantity is not more than stock', function (): void {
     $product = Product::make()
         ->data([
             'title' => 'Dog Food',
@@ -505,7 +505,7 @@ test('can store item with variant and ensure the quantity is not more than stock
         ->assertSessionHasErrors();
 });
 
-test('cant store item when standard product has no stock', function () {
+test('cant store item when standard product has no stock', function (): void {
     $product = Product::make()
         ->price(1500)
         ->stock(0)
@@ -535,7 +535,7 @@ test('cant store item when standard product has no stock', function () {
     expect(0)->toBe($cart->lineItems()->count());
 });
 
-test('cant store item when variant product has no stock', function () {
+test('cant store item when variant product has no stock', function (): void {
     $product = Product::make()
         ->productVariants([
             'variants' => [
@@ -584,7 +584,7 @@ test('cant store item when variant product has no stock', function () {
     expect(0)->toBe($cart->lineItems()->count());
 });
 
-test('can store item and ensure existing items are not overwritten', function () {
+test('can store item and ensure existing items are not overwritten', function (): void {
     $productOne = Product::make()
         ->price(1000)
         ->data([
@@ -637,7 +637,7 @@ test('can store item and ensure existing items are not overwritten', function ()
     expect(json_encode($cart->lineItems()->toArray()))->toContain($productTwo->id);
 });
 
-test('can store item with custom redirect url', function () {
+test('can store item with custom redirect url', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -667,7 +667,7 @@ test('can store item with custom redirect url', function () {
     expect(json_encode($cart->lineItems()->toArray()))->toContain($product->id);
 });
 
-test('can store item with name and email', function () {
+test('can store item with name and email', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -704,7 +704,7 @@ test('can store item with name and email', function () {
     expect('michael@scott.net')->toBe($cart->customer()->email());
 });
 
-test('can store item with first name and last name and email', function () {
+test('can store item with first name and last name and email', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -742,7 +742,7 @@ test('can store item with first name and last name and email', function () {
     expect('michael@scott.net')->toBe($cart->customer()->email());
 });
 
-test('cant store item with email that contains spaces', function () {
+test('cant store item with email that contains spaces', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -773,7 +773,7 @@ test('cant store item with email that contains spaces', function () {
     }
 });
 
-test('cant store item with email that contains path characters', function (string $email) {
+test('cant store item with email that contains path characters', function (string $email): void {
     $product = Product::make()->price(1000)->data(['title' => 'Dog Food']);
     $product->save();
 
@@ -792,7 +792,7 @@ test('cant store item with email that contains path characters', function (strin
     'backslash' => '"x\\y"@example.com',
 ]);
 
-test('can store item with only email', function () {
+test('can store item with only email', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -828,7 +828,7 @@ test('can store item with only email', function () {
     expect('donald@duck.disney')->toBe($cart->customer()->email());
 });
 
-test('can store item with customer already in present in order', function () {
+test('can store item with customer already in present in order', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -875,7 +875,7 @@ test('can store item with customer already in present in order', function () {
     expect('goofy@clubhouse.disney')->toBe($cart->customer()->email());
 });
 
-test('can store item with customer already in present in order and ensure a different email switches the customer', function () {
+test('can store item with customer already in present in order and ensure a different email switches the customer', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -921,7 +921,7 @@ test('can store item with customer already in present in order and ensure a diff
     expect(Customer::find($customer->id)->email())->toBe('goofy@clubhouse.disney');
 });
 
-test('can store item with customer present in request', function () {
+test('can store item with customer present in request', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -965,7 +965,7 @@ test('can store item with customer present in request', function () {
     expect('pluto@clubhouse.disney')->toBe($cart->customer()->email());
 });
 
-test('can store item with customer array', function () {
+test('can store item with customer array', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -1004,7 +1004,7 @@ test('can store item with customer array', function () {
     expect('james@example.com')->toBe($cart->customer()->email());
 });
 
-test('can store item with customer array and existing customer', function () {
+test('can store item with customer array and existing customer', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -1053,7 +1053,7 @@ test('can store item with customer array and existing customer', function () {
 /**
  * https://github.com/duncanmcclean/simple-commerce/issues/658
  */
-test('can store item with customer array and additional customer information', function () {
+test('can store item with customer array and additional customer information', function (): void {
     Config::set('simple-commerce.field_whitelist.customers', [
         'name', 'email', 'dob',
     ]);
@@ -1101,7 +1101,7 @@ test('can store item with customer array and additional customer information', f
 /**
  * https://github.com/duncanmcclean/simple-commerce/issues/658
  */
-test('can store item with an existing customer without updating their profile', function () {
+test('can store item with an existing customer without updating their profile', function (): void {
     Config::set('simple-commerce.field_whitelist.customers', [
         'name', 'email', 'dob',
     ]);
@@ -1156,7 +1156,7 @@ test('can store item with an existing customer without updating their profile', 
     expect($cart->customer()->get('dob'))->toBeNull();
 });
 
-test('can store item and use logged in user as customer', function () {
+test('can store item and use logged in user as customer', function (): void {
     setupUserCustomerRepository();
 
     $product = Product::make()
@@ -1192,7 +1192,7 @@ test('can store item and use logged in user as customer', function () {
     tearDownUserCustomerRepository();
 });
 
-test('can store item where product requires prerequisite product and customer has purchased prerequisite product', function () {
+test('can store item where product requires prerequisite product and customer has purchased prerequisite product', function (): void {
     $prerequisiteProduct = Product::make()
         ->price(1000)
         ->data([
@@ -1253,7 +1253,7 @@ test('can store item where product requires prerequisite product and customer ha
     expect(json_encode($cart->lineItems()->toArray()))->toContain($product->id());
 })->skip();
 
-test('prerequisite purchases require authenticated ownership', function (?string $email, bool $purchased, string $input, bool $users) {
+test('prerequisite purchases require authenticated ownership', function (?string $email, bool $purchased, string $input, bool $users): void {
     if ($users) {
         setupUserCustomerRepository();
     }
@@ -1301,7 +1301,7 @@ test('prerequisite purchases require authenticated ownership', function (?string
     'different user with purchase' => ['other@example.com', true],
 ])->with(['email', 'id'])->with(['entries' => false, 'users' => true]);
 
-test('cant store item where product requires prerequisite product and no customer available', function () {
+test('cant store item where product requires prerequisite product and no customer available', function (): void {
     $prerequisiteProduct = Product::make()
         ->price(1000)
         ->data([
@@ -1341,7 +1341,7 @@ test('cant store item where product requires prerequisite product and no custome
     $this->assertStringNotContainsString($product->id, json_encode($cart->lineItems()->toArray()));
 });
 
-test('cant store item where product requires prerequisite product and customer has not purchased prerequisite product', function () {
+test('cant store item where product requires prerequisite product and customer has not purchased prerequisite product', function (): void {
     $prerequisiteProduct = Product::make()
         ->price(1000)
         ->data([
@@ -1390,7 +1390,7 @@ test('cant store item where product requires prerequisite product and customer h
     $this->assertStringNotContainsString($product->id, json_encode($cart->lineItems()->toArray()));
 });
 
-test('can add second item to a cart with an existing item', function () {
+test('can add second item to a cart with an existing item', function (): void {
     $productOne = Product::make()
         ->price(1000)
         ->data([
@@ -1440,7 +1440,7 @@ test('can add second item to a cart with an existing item', function () {
     expect(json_encode($cart->lineItems()->toArray()))->toContain($productTwo->id);
 })->skip();
 
-test('can store a product that is already in the cart', function () {
+test('can store a product that is already in the cart', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -1478,7 +1478,7 @@ test('can store a product that is already in the cart', function () {
     expect($cart->lineItems()->toArray()[0]->quantity())->toBe(2);
 });
 
-test('can store a variant that is already in the cart', function () {
+test('can store a variant that is already in the cart', function (): void {
     $product = Product::make()
         ->data([
             'title' => 'Dog Food',
@@ -1543,7 +1543,7 @@ test('can store a variant that is already in the cart', function () {
     expect($cart->lineItems()->toArray()[0]->quantity())->toBe(5);
 });
 
-test('can store variant of a product that has another variant that is in the cart', function () {
+test('can store variant of a product that has another variant that is in the cart', function (): void {
     $product = Product::make()
         ->data([
             'title' => 'Dog Food',
@@ -1614,7 +1614,7 @@ test('can store variant of a product that has another variant that is in the car
     expect($cart->lineItems()->count())->toBe(2);
 });
 
-test('cant store item with negative quantity', function () {
+test('cant store item with negative quantity', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -1637,7 +1637,7 @@ test('cant store item with negative quantity', function () {
     $response->assertSessionHasErrors();
 });
 
-test('cant store item with zero or fractional quantity', function ($quantity) {
+test('cant store item with zero or fractional quantity', function ($quantity): void {
     $product = Product::make()->price(1000)->data(['title' => 'Dog Food', 'slug' => 'dog-food']);
     $product->save();
 
@@ -1655,7 +1655,7 @@ test('cant store item with zero or fractional quantity', function ($quantity) {
     'fractional' => '1.5',
 ]);
 
-test('can store item with maximum quantity', function () {
+test('can store item with maximum quantity', function (): void {
     $product = Product::make()->price(1000)->data(['title' => 'Dog Food', 'slug' => 'dog-food']);
     $product->save();
 
@@ -1674,7 +1674,7 @@ test('can store item with maximum quantity', function () {
     expect($cart->itemsTotal())->toBe(100000000);
 });
 
-test('cant store item with quantity above the maximum', function ($quantity) {
+test('cant store item with quantity above the maximum', function ($quantity): void {
     $product = Product::make()->price(1000)->data(['title' => 'Dog Food', 'slug' => 'dog-food']);
     $product->save();
 
@@ -1691,7 +1691,7 @@ test('cant store item with quantity above the maximum', function ($quantity) {
     'near PHP_INT_MAX' => PHP_INT_MAX - 1,
 ]);
 
-test('cant store item when combined quantity would be above the maximum', function () {
+test('cant store item when combined quantity would be above the maximum', function (): void {
     $product = Product::make()->price(1000)->data(['title' => 'Dog Food', 'slug' => 'dog-food']);
     $product->save();
 
@@ -1718,7 +1718,7 @@ test('cant store item when combined quantity would be above the maximum', functi
     expect($cart->fresh()->lineItems()->first()->quantity())->toBe(LineItem::MAXIMUM_QUANTITY);
 });
 
-test('can update item', function () {
+test('can update item', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -1758,7 +1758,7 @@ test('can update item', function () {
     expect($cart->lineItems()->toArray()[0]->quantity())->toBe(2);
 });
 
-test('can update item and ensure custom form request is used', function () {
+test('can update item and ensure custom form request is used', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -1796,7 +1796,7 @@ test('can update item and ensure custom form request is used', function () {
     $response->assertSessionHasErrors('coolzies');
 });
 
-test('cant update item with zero item quantity', function () {
+test('cant update item with zero item quantity', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -1835,7 +1835,7 @@ test('cant update item with zero item quantity', function () {
     expect($cart->lineItems()->toArray()[0]->quantity())->toBe(1);
 });
 
-test('cant update item with fractional quantity', function () {
+test('cant update item with fractional quantity', function (): void {
     $product = Product::make()->price(1000)->data(['title' => 'Food']);
     $product->save();
 
@@ -1860,7 +1860,7 @@ test('cant update item with fractional quantity', function () {
     expect($cart->fresh()->lineItems()->toArray()[0]->quantity())->toBe(1);
 });
 
-test('can update item to maximum quantity', function () {
+test('can update item to maximum quantity', function (): void {
     $product = Product::make()->price(1000)->data(['title' => 'Food']);
     $product->save();
 
@@ -1886,7 +1886,7 @@ test('can update item to maximum quantity', function () {
     expect($cart->fresh()->itemsTotal())->toBe(100000000);
 });
 
-test('cant update item with quantity above the maximum', function ($quantity) {
+test('cant update item with quantity above the maximum', function ($quantity): void {
     $product = Product::make()->price(1000)->data(['title' => 'Food']);
     $product->save();
 
@@ -1914,7 +1914,7 @@ test('cant update item with quantity above the maximum', function ($quantity) {
     'near PHP_INT_MAX' => PHP_INT_MAX - 1,
 ]);
 
-test('can update item with extra data', function () {
+test('can update item with extra data', function (): void {
     Config::set('simple-commerce.field_whitelist.line_items', ['gift_note']);
 
     $product = Product::make()
@@ -1956,7 +1956,7 @@ test('can update item with extra data', function () {
     expect($cart->lineItems()->first()->metadata()->has('gift_note'))->toBeTrue();
 });
 
-test('cant update item with extra data if fields not whitelisted in config', function () {
+test('cant update item with extra data if fields not whitelisted in config', function (): void {
     Config::set('simple-commerce.field_whitelist.line_items', []);
 
     $product = Product::make()
@@ -1998,7 +1998,7 @@ test('cant update item with extra data if fields not whitelisted in config', fun
     expect($cart->lineItems()->first()->metadata()->has('gift_note'))->toBeFalse();
 });
 
-test('can update item with extra data and ensure existing metadata isnt overwritten', function () {
+test('can update item with extra data and ensure existing metadata isnt overwritten', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -2047,7 +2047,7 @@ test('can update item with extra data and ensure existing metadata isnt overwrit
     expect('baz')->toBe($cart->lineItems()->toArray()[0]->metadata()->toArray()['bar']);
 })->skip();
 
-test('can update item with string quantity and ensure quantity is saved as integer', function () {
+test('can update item with string quantity and ensure quantity is saved as integer', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -2087,7 +2087,7 @@ test('can update item with string quantity and ensure quantity is saved as integ
     expect($cart->lineItems()->toArray()[0]->quantity())->toBeInt();
 });
 
-test('can update item and ensure the quantity is not more than stock', function () {
+test('can update item and ensure the quantity is not more than stock', function (): void {
     $product = Product::make()
         ->price(1000)
         ->stock(2)
@@ -2127,7 +2127,7 @@ test('can update item and ensure the quantity is not more than stock', function 
     expect($cart->lineItems()->toArray()[0]->quantity())->toBe(1);
 });
 
-test('can update item with variant and ensure the quantity is not more than stock', function () {
+test('can update item with variant and ensure the quantity is not more than stock', function (): void {
     $product = Product::make()
         ->data([
             'title' => 'Food',
@@ -2193,7 +2193,7 @@ test('can update item with variant and ensure the quantity is not more than stoc
     expect($cart->lineItems()->toArray()[0]->quantity())->toBe(1);
 });
 
-test('cant update item when standard product has no stock', function () {
+test('cant update item when standard product has no stock', function (): void {
     $product = Product::make()
         ->price(1000)
         ->stock(0)
@@ -2233,7 +2233,7 @@ test('cant update item when standard product has no stock', function () {
     expect($cart->lineItems()->toArray()[0]->quantity())->toBe(1);
 });
 
-test('cant update item when variant product has no stock', function () {
+test('cant update item when variant product has no stock', function (): void {
     $product = Product::make()
         ->data([
             'title' => 'Food',
@@ -2299,7 +2299,7 @@ test('cant update item when variant product has no stock', function () {
     expect($cart->lineItems()->toArray()[0]->quantity())->toBe(1);
 });
 
-test('can update item and request json', function () {
+test('can update item and request json', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -2342,7 +2342,7 @@ test('can update item and request json', function () {
     expect($cart->lineItems()->toArray()[0]->quantity())->toBe(2);
 });
 
-test('can destroy item', function () {
+test('can destroy item', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([

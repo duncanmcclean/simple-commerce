@@ -11,13 +11,13 @@ use DuncanMcClean\SimpleCommerce\Tests\Helpers\StaticCartDriver;
 use Statamic\Facades\Antlers;
 
 uses(SetupCollections::class);
-beforeEach(function () {
+beforeEach(function (): void {
     $this->tag = resolve(ShippingTags::class)
         ->setParser(Antlers::parser())
         ->setContext([]);
 });
 
-test('can get available shipping method', function () {
+test('can get available shipping method', function (): void {
     // This will add onto the existing one we have from the default config
     SimpleCommerce::registerShippingMethod('default', RoyalMail::class);
     SimpleCommerce::registerShippingMethod('default', DPD::class);
@@ -45,7 +45,7 @@ test('can get available shipping method', function () {
     expect('Royal Mail')->toBe($usage[1]['name']);
 });
 
-test('can get available shipping method when shipping method has config', function () {
+test('can get available shipping method when shipping method has config', function (): void {
     // This will add onto the existing one we have from the default config
     SimpleCommerce::registerShippingMethod('default', RoyalMail::class);
     SimpleCommerce::registerShippingMethod('default', DPD::class);

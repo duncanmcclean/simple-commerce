@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Pipeline;
 
 uses()->group('calculator');
 
-it('calculates total for standard product', function () {
+it('calculates total for standard product', function (): void {
     $product = Product::make()->price(500)->save();
 
     $order = Order::make()->lineItems([
@@ -21,7 +21,7 @@ it('calculates total for standard product', function () {
     expect($order->lineItems()->first()->total())->toBe(500);
 });
 
-it('calculates total for standard product with quantity', function () {
+it('calculates total for standard product with quantity', function (): void {
     $product = Product::make()->price(500)->save();
 
     $order = Order::make()->lineItems([
@@ -33,7 +33,7 @@ it('calculates total for standard product with quantity', function () {
     expect($order->lineItems()->first()->total())->toBe(1000);
 });
 
-it('calculates total for standard product with product price hook', function () {
+it('calculates total for standard product with product price hook', function (): void {
     $product = Product::make()->price(500)->save();
 
     $order = Order::make()->lineItems([
@@ -54,7 +54,7 @@ it('calculates total for standard product with product price hook', function () 
     });
 });
 
-it('calculates total for standard product and ensures decimals are striped out', function () {
+it('calculates total for standard product and ensures decimals are striped out', function (): void {
     $product = Product::make()->price('12.99')->save();
 
     $order = Order::make()->lineItems([
@@ -66,7 +66,7 @@ it('calculates total for standard product and ensures decimals are striped out',
     expect($order->lineItems()->first()->total())->toBe(1299);
 });
 
-it('calculates total for variant product', function () {
+it('calculates total for variant product', function (): void {
     $product = Product::make()->productVariants([
         'variants' => [
             ['name' => 'Colours', 'values' => ['Red']],
@@ -92,7 +92,7 @@ it('calculates total for variant product', function () {
     expect($order->lineItems()->first()->total())->toBe(250);
 });
 
-it('calculates total for variant product with quantity', function () {
+it('calculates total for variant product with quantity', function (): void {
     $product = Product::make()->productVariants([
         'variants' => [
             ['name' => 'Colours', 'values' => ['Red']],
@@ -118,7 +118,7 @@ it('calculates total for variant product with quantity', function () {
     expect($order->lineItems()->first()->total())->toBe(1250);
 });
 
-it('calculates total for variant product with legacy variant format', function () {
+it('calculates total for variant product with legacy variant format', function (): void {
     $product = Product::make()->productVariants([
         'variants' => [
             ['name' => 'Colours', 'values' => ['Red']],
@@ -144,7 +144,7 @@ it('calculates total for variant product with legacy variant format', function (
     expect($order->lineItems()->first()->total())->toBe(250);
 });
 
-it('calculates total for variant product with product price hook', function () {
+it('calculates total for variant product with product price hook', function (): void {
     $product = Product::make()->productVariants([
         'variants' => [
             ['name' => 'Colours', 'values' => ['Red']],
@@ -179,7 +179,7 @@ it('calculates total for variant product with product price hook', function () {
     });
 });
 
-it('calculates total for variant product and ensures decimals are striped out', function () {
+it('calculates total for variant product and ensures decimals are striped out', function (): void {
     $product = Product::make()->productVariants([
         'variants' => [
             ['name' => 'Colours', 'values' => ['Red']],
@@ -205,7 +205,7 @@ it('calculates total for variant product and ensures decimals are striped out', 
     expect($order->lineItems()->first()->total())->toBe(1550);
 });
 
-it('prevents checkout when the line item total overflows', function () {
+it('prevents checkout when the line item total overflows', function (): void {
     $product = Product::make()->price(PHP_INT_MAX)->save();
 
     $order = Order::make()->lineItems([

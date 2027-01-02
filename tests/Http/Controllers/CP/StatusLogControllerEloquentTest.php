@@ -12,7 +12,7 @@ use function Pest\Laravel\actingAs;
 uses(RefreshDatabase::class);
 uses(UseDatabaseContentDrivers::class);
 
-it('can get the status log as a user who can view orders', function () {
+it('can get the status log as a user who can view orders', function (): void {
     Role::make('order-viewer')->permissions(['access cp', 'view orders'])->save();
 
     $order = Order::make()->save();
@@ -26,7 +26,7 @@ it('can get the status log as a user who can view orders', function () {
         ->assertJsonPath('0.events.0.status', 'placed');
 });
 
-it('cant get the status log as a user who cant view orders', function () {
+it('cant get the status log as a user who cant view orders', function (): void {
     Role::make('cp-user')->permissions(['access cp'])->save();
 
     $order = Order::make()->save();

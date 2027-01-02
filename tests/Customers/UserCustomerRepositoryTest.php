@@ -17,7 +17,7 @@ use Statamic\Facades\User;
 use Statamic\Http\Resources\API\UserResource;
 use Statamic\Statamic;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Statamic::repository(
         CustomerRepository::class,
         UserCustomerRepository::class
@@ -28,14 +28,14 @@ beforeEach(function () {
     app('stache')->stores()->get('users')->clear();
 });
 
-afterEach(function () {
+afterEach(function (): void {
     Statamic::repository(
         CustomerRepository::class,
         EntryCustomerRepository::class
     );
 });
 
-test('can get all customers', function () {
+test('can get all customers', function (): void {
     User::make()->email('james@example.com')->save();
     User::make()->email('ben@example.com')->save();
 
@@ -48,7 +48,7 @@ test('can get all customers', function () {
     ]);
 });
 
-test('can query customers', function () {
+test('can query customers', function (): void {
     User::make()->email('james@example.com')->set('role', 'Press Secretary')->save();
     User::make()->email('ben@example.com')->save();
 
@@ -67,7 +67,7 @@ test('can query customers', function () {
         ->and($query->get()[0]->email())->toBe('james@example.com');
 });
 
-test('can find customer by id', function () {
+test('can find customer by id', function (): void {
     $user = User::make()->email('james@example.com')->set('name', 'James Example');
     $user->save();
 
@@ -80,7 +80,7 @@ test('can find customer by id', function () {
     expect($user->email())->toBe($find->email());
 });
 
-test('can findOrFail customer by id', function () {
+test('can findOrFail customer by id', function (): void {
     $user = User::make()->email('james@example.com')->set('name', 'James Example');
     $user->save();
 
@@ -95,7 +95,7 @@ test('can findOrFail customer by id', function () {
     expect(fn () => Customer::findOrFail('123'))->toThrow(CustomerNotFound::class);
 });
 
-test('can find customer by email', function () {
+test('can find customer by email', function (): void {
     $user = User::make()->email('ben@example.com')->set('name', 'Ben Example');
     $user->save();
 
@@ -108,7 +108,7 @@ test('can find customer by email', function () {
     expect($user->email())->toBe($findByEmail->email());
 });
 
-test('can create customer', function () {
+test('can create customer', function (): void {
     $create = Customer::make()
         ->email('joe.smith@example.com')
         ->data([
@@ -124,7 +124,7 @@ test('can create customer', function () {
     expect('joe.smith@example.com')->toBe($create->email());
 });
 
-test('can save customer', function () {
+test('can save customer', function (): void {
     $user = User::make()->id('sarah')->email('sarah@example.com')->set('name', 'Sarah Example');
     $user->save();
 
@@ -139,7 +139,7 @@ test('can save customer', function () {
     expect('Sarah Test')->toBe($customer->name());
 });
 
-test('can delete customer', function () {
+test('can delete customer', function (): void {
     $user = User::make()->id('sam')->email('sam@example.com')->set('name', 'Sam Example');
     $user->save();
 
@@ -150,7 +150,7 @@ test('can delete customer', function () {
     expect(User::find('sam'))->toBeNull();
 });
 
-test('can get user', function () {
+test('can get user', function (): void {
     $user = User::make()->id('sam')->email('sam@example.com')->set('name', 'Sam Example');
     $user->save();
 
@@ -159,7 +159,7 @@ test('can get user', function () {
     expect($customer->resource() instanceof StatamicAuthUser)->toBeTrue();
 });
 
-test('can get customer to resource', function () {
+test('can get customer to resource', function (): void {
     $user = User::make()->id('sam')->email('sam@example.com')->set('name', 'Sam Example');
     $user->save();
 
@@ -169,7 +169,7 @@ test('can get customer to resource', function () {
     expect($toResource instanceof UserResource)->toBeTrue();
 })->skip();
 
-test('can get customer to augmented array', function () {
+test('can get customer to augmented array', function (): void {
     $user = User::make()->id('sam')->email('sam@example.com')->set('name', 'Sam Example');
     $user->save();
 
@@ -179,7 +179,7 @@ test('can get customer to augmented array', function () {
     expect($toAugmentedArray)->toBeArray();
 })->skip();
 
-test('can get customer to array', function () {
+test('can get customer to array', function (): void {
     $user = User::make()->id('sam')->email('sam@example.com')->set('name', 'Sam Example');
     $user->save();
 
@@ -189,7 +189,7 @@ test('can get customer to array', function () {
     expect($toArray)->toBeArray();
 });
 
-test('can get id', function () {
+test('can get id', function (): void {
     $user = User::make()->id('sam')->email('sam@example.com')->set('name', 'Sam Example');
     $user->save();
 
@@ -198,7 +198,7 @@ test('can get id', function () {
     expect('sam')->toBe($customer->id());
 });
 
-test('can get title', function () {
+test('can get title', function (): void {
     $user = User::make()->id('sam')->email('sam@example.com')->set('name', 'Sam Example');
     $user->save();
 
@@ -207,7 +207,7 @@ test('can get title', function () {
     expect('Sam Example <sam@example.com>')->toBe($customer->title());
 })->skip();
 
-test('can get slug', function () {
+test('can get slug', function (): void {
     $user = User::make()->id('sam')->email('sam@example.com')->set('name', 'Sam Example');
     $user->save();
 
@@ -216,7 +216,7 @@ test('can get slug', function () {
     expect('sam')->toBe($customer->slug());
 })->skip();
 
-test('can get site', function () {
+test('can get site', function (): void {
     $user = User::make()->id('sam')->email('sam@example.com')->set('name', 'Sam Example');
     $user->save();
 
@@ -225,7 +225,7 @@ test('can get site', function () {
     expect($customer->site())->toBeNull();
 })->skip();
 
-test('can get fresh', function () {
+test('can get fresh', function (): void {
     $user = User::make()->id('sam')->email('sam@example.com')->set('name', 'Sam Example');
     $user->save();
 
@@ -241,7 +241,7 @@ test('can get fresh', function () {
     expect('Sam Test')->toBe($customer->name());
 })->skip();
 
-test('can get name', function () {
+test('can get name', function (): void {
     $user = User::make()->id('sam')->email('sam@example.com')->set('name', 'Sam Example');
     $user->save();
 
@@ -250,7 +250,7 @@ test('can get name', function () {
     expect('Sam Example')->toBe($customer->name());
 });
 
-test('can get email', function () {
+test('can get email', function (): void {
     $user = User::make()->id('sam')->email('sam@example.com')->set('name', 'Sam Example');
     $user->save();
 
@@ -259,7 +259,7 @@ test('can get email', function () {
     expect('sam@example.com')->toBe($customer->email());
 });
 
-test('can get orders', function () {
+test('can get orders', function (): void {
     $order = Order::make()->merge(['foo' => 'bar']);
     $order->save();
 
@@ -274,7 +274,7 @@ test('can get orders', function () {
     expect('bar')->toBe($customer->orders()->first()->get('foo'));
 });
 
-test('can get mail notification route', function () {
+test('can get mail notification route', function (): void {
     $user = User::make()->id('sam')->email('sam@example.com')->set('name', 'Sam Example');
     $user->save();
 
@@ -283,7 +283,7 @@ test('can get mail notification route', function () {
     expect('sam@example.com')->toBe($customer->routeNotificationForMail());
 });
 
-test('can get blueprint default fields', function () {
+test('can get blueprint default fields', function (): void {
     $customerInstance = resolve(CustomerContract::class);
 
     $defaultFieldsInBlueprint = (new Invader($customerInstance))->defaultFieldsInBlueprint();

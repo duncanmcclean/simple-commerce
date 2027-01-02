@@ -22,25 +22,25 @@ class TopCustomers extends Widget
             && config('statamic.users.repository') === 'eloquent';
 
         $topCustomers = Customer::query()
-            ->when($isUsingEloquentRepository, function ($query) {
+            ->when($isUsingEloquentRepository, function ($query): void {
                 $query
                     ->withCount('orders')
                     ->orderBy('orders_count', 'desc')
                     ->limit($this->config('limit', 5));
             })
-            ->when($isUsingEloquentUsersRepository, function ($query) {
+            ->when($isUsingEloquentUsersRepository, function ($query): void {
                 $query
                     ->where('orders', '!=', null)
-                    ->orderBy(function ($query) {
-                        $query->when($query->connection instanceof SQLiteConnection, function ($query) {
+                    ->orderBy(function ($query): void {
+                        $query->when($query->connection instanceof SQLiteConnection, function ($query): void {
                             $query->selectRaw('JSON_ARRAY_LENGTH(orders)');
-                        }, function ($query) {
+                        }, function ($query): void {
                             $query->selectRaw('JSON_LENGTH(orders)');
                         });
                     }, 'desc')
                     ->limit($this->config('limit', 5));
             })
-            ->when(! $isUsingEloquentRepository && ! $isUsingEloquentUsersRepository, function ($query) {
+            ->when(! $isUsingEloquentRepository && ! $isUsingEloquentUsersRepository, function ($query): void {
                 $query
                     ->where('orders', '!=', null)
                     ->orderByDesc('orders')

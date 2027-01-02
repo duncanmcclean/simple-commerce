@@ -8,12 +8,12 @@ use Illuminate\Support\Facades\Pipeline;
 
 uses()->group('calculator');
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useBasicTaxEngine();
     Config::set('simple-commerce.tax_engine_config.rate', 20);
 });
 
-it('calculates tax total when price does not include tax', function () {
+it('calculates tax total when price does not include tax', function (): void {
     $product = Product::make()->price(1000)->save();
 
     $order = Order::make()->lineItems([
@@ -31,7 +31,7 @@ it('calculates tax total when price does not include tax', function () {
     expect($order->taxTotal())->toBe(400);
 });
 
-it('calculates tax total when price includes tax', function () {
+it('calculates tax total when price includes tax', function (): void {
     Config::set('simple-commerce.tax_engine_config.included_in_prices', true);
 
     $product = Product::make()->price(1000)->save();

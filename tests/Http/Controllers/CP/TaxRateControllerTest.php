@@ -7,14 +7,14 @@ use Illuminate\Support\Facades\File;
 use Statamic\Facades\Role;
 use Statamic\Facades\User;
 
-beforeEach(function () {
+beforeEach(function (): void {
     collect(File::allFiles(base_path('content/simple-commerce/tax-rates')))
-        ->each(function ($file) {
+        ->each(function ($file): void {
             File::delete($file);
         });
 });
 
-test('can get index', function () {
+test('can get index', function (): void {
     TaxZone::make()->id('the-uk')->name('The UK')->country('GB')->save();
     TaxCategory::make()->id('standard')->name('Standard Products')->description('For all the standard products')->save();
 
@@ -32,7 +32,7 @@ test('can get index', function () {
         ->assertSee('UK - Standard Products');
 });
 
-test('can create tax rate', function () {
+test('can create tax rate', function (): void {
     TaxCategory::make()->id('standard')->name('Standard Products')->description('For all the standard products')->save();
 
     $this
@@ -42,7 +42,7 @@ test('can create tax rate', function () {
         ->assertSee('Create Tax Rate');
 });
 
-test('can store tax rate', function () {
+test('can store tax rate', function (): void {
     TaxZone::make()->id('the-uk')->name('The UK')->country('GB')->save();
     TaxCategory::make()->id('special')->name('Special Products')->description('For all the special products')->save();
 
@@ -57,7 +57,7 @@ test('can store tax rate', function () {
         ->assertJsonStructure(['redirect']);
 });
 
-test('can edit tax rate', function () {
+test('can edit tax rate', function (): void {
     TaxZone::make()->id('the-uk')->name('The UK')->country('GB')->save();
     TaxCategory::make()->id('standard')->name('Standard Products')->description('For all the standard products')->save();
 
@@ -77,7 +77,7 @@ test('can edit tax rate', function () {
         ->assertSee('UK - Standard Products');
 });
 
-test('can update tax rate', function () {
+test('can update tax rate', function (): void {
     TaxZone::make()->id('the-uk')->name('The UK')->country('GB')->save();
     TaxCategory::make()->id('standard')->name('Standard Products')->description('For all the standard products')->save();
 
@@ -101,7 +101,7 @@ test('can update tax rate', function () {
         ->assertJson([]);
 });
 
-test('can destroy tax rate', function () {
+test('can destroy tax rate', function (): void {
     TaxZone::make()->id('the-uk')->name('The UK')->country('GB')->save();
     TaxCategory::make()->id('standard')->name('Standard Products')->description('For all the standard products')->save();
 
@@ -119,7 +119,7 @@ test('can destroy tax rate', function () {
         ->assertJson(['success' => true]);
 });
 
-test('cant access tax rates without permission', function (string $method, string $uri, string $permission) {
+test('cant access tax rates without permission', function (string $method, string $uri, string $permission): void {
     $permissions = collect(['view tax rates', 'edit tax rates', 'create tax rates', 'delete tax rates'])
         ->reject($permission)
         ->prepend('access cp')

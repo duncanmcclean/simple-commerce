@@ -17,7 +17,7 @@ use Statamic\Facades\Antlers;
 use Statamic\Statamic;
 use Statamic\View\Antlers\Language\Runtime\GlobalRuntimeState;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useBasicTaxEngine();
 
     GlobalRuntimeState::$isEvaluatingUserData = false;
@@ -39,11 +39,11 @@ beforeEach(function () {
     ]);
 });
 
-afterEach(function () {
+afterEach(function (): void {
     GlobalRuntimeState::$isEvaluatingUserData = true;
 });
 
-test('can output checkout form', function () {
+test('can output checkout form', function (): void {
     fakeCartWithLineItem();
 
     $usage = (string) tag('
@@ -62,7 +62,7 @@ test('can output checkout form', function () {
     expect($usage)->toContain('<form method="POST" action="http://localhost/!/simple-commerce/checkout"');
 });
 
-test('can fetch checkout form data', function () {
+test('can fetch checkout form data', function (): void {
     $form = Statamic::tag('sc:checkout')->fetch();
 
     expect($form['params_html'])->toContain('<input type="hidden" name="_token"');
@@ -73,7 +73,7 @@ test('can fetch checkout form data', function () {
     expect('POST')->toEqual($form['attrs']['method']);
 });
 
-test('gateways tag can get specific gateway', function () {
+test('gateways tag can get specific gateway', function (): void {
     fakeCartWithLineItem();
 
     $this->gatewaysTag->setParameters([]);
@@ -84,7 +84,7 @@ test('gateways tag can get specific gateway', function () {
     expect($usage['handle'])->toContain('testonsitegateway');
 });
 
-test('can redirect user to offsite gateway', function () {
+test('can redirect user to offsite gateway', function (): void {
     fakeCartWithLineItem();
 
     $this->tag->setParameters([]);
@@ -94,7 +94,7 @@ test('can redirect user to offsite gateway', function () {
     $usage = $this->tag->wildcard('testoffsitegateway');
 });
 
-test('can redirect user to offsite gateway with redirect url', function () {
+test('can redirect user to offsite gateway with redirect url', function (): void {
     fakeCartWithLineItem();
 
     $this->tag->setParameters([
@@ -106,7 +106,7 @@ test('can redirect user to offsite gateway with redirect url', function () {
     $this->tag->wildcard('testoffsitegateway');
 });
 
-test('can redirect user to confirmation page instead of offsite gateway when order total is 0', function () {
+test('can redirect user to confirmation page instead of offsite gateway when order total is 0', function (): void {
     $customer = Customer::make()->email('free-checkout@example.com')->data(['name' => 'Private Name'])->save();
     $product = Product::make()->price(1500);
     $product->save();
@@ -153,7 +153,7 @@ test('can redirect user to confirmation page instead of offsite gateway when ord
 /**
  * https://github.com/duncanmcclean/simple-commerce/issues/842
  */
-test('cant redirect user to offsite gateway when product in cart does not have enough stock', function () {
+test('cant redirect user to offsite gateway when product in cart does not have enough stock', function (): void {
     $product = Product::make()->price(1500);
     $product->save();
 

@@ -133,7 +133,7 @@ class EnforceEntryBlueprintFields
         } else {
             collect($this->getDigitalProductFields())
                 ->reject(fn ($value, $key) => $event->blueprint->hasField($key))
-                ->each(function ($value, $key) use (&$event) {
+                ->each(function ($value, $key) use (&$event): void {
                     $event->blueprint->ensureFieldInTab($key, $value, 'sidebar');
                 });
         }

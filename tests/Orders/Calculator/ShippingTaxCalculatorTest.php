@@ -11,13 +11,13 @@ use Statamic\Facades\Site;
 
 uses()->group('calculator');
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useBasicTaxEngine();
     Config::set('simple-commerce.tax_engine_config.rate', 20);
     Config::set('simple-commerce.tax_engine_config.shipping_taxes', true);
 });
 
-it('does not calculate shipping tax without a shipping method', function () {
+it('does not calculate shipping tax without a shipping method', function (): void {
     $product = Product::make()->price(1000);
     $product->save();
 
@@ -31,7 +31,7 @@ it('does not calculate shipping tax without a shipping method', function () {
     expect($order->taxTotal())->toBe(0);
 });
 
-it('calculates shipping tax when price does not include tax', function () {
+it('calculates shipping tax when price does not include tax', function (): void {
     SimpleCommerce::registerShippingMethod(Site::current()->handle(), Postage::class);
 
     $product = Product::make()->price(1000);
@@ -53,7 +53,7 @@ it('calculates shipping tax when price does not include tax', function () {
     expect($order->shippingTotalWithTax())->toBe(300);
 });
 
-it('calculates shipping tax when price includes tax', function () {
+it('calculates shipping tax when price includes tax', function (): void {
     Config::set('simple-commerce.tax_engine_config.included_in_prices', true);
     SimpleCommerce::registerShippingMethod(Site::current()->handle(), Postage::class);
 

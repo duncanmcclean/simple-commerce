@@ -11,7 +11,7 @@ use Statamic\Facades\Site;
 
 uses()->group('calculator');
 
-it('does not calculate shipping total without default shipping method or shipping method on the order', function () {
+it('does not calculate shipping total without default shipping method or shipping method on the order', function (): void {
     SimpleCommerce::registerShippingMethod(Site::current()->handle(), Postage::class);
     Config::set('simple-commerce.sites.'.Site::current()->handle().'.shipping.default_method', null);
 
@@ -27,7 +27,7 @@ it('does not calculate shipping total without default shipping method or shippin
     expect($order->shippingTotal())->toBe(0);
 });
 
-it('calculates shipping total using default shipping method', function () {
+it('calculates shipping total using default shipping method', function (): void {
     SimpleCommerce::registerShippingMethod(Site::current()->handle(), Postage::class);
     Config::set('simple-commerce.sites.'.Site::current()->handle().'.shipping.default_method', 'postage');
 
@@ -43,7 +43,7 @@ it('calculates shipping total using default shipping method', function () {
     expect($order->shippingTotal())->toBe(250);
 });
 
-it('calculates shipping total using shipping method from order', function () {
+it('calculates shipping total using shipping method from order', function (): void {
     SimpleCommerce::registerShippingMethod(Site::current()->handle(), Postage::class);
 
     $product = Product::make()->price(1000);

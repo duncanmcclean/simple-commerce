@@ -52,7 +52,7 @@ abstract class TestCase extends AddonTestCase
             'root' => storage_path('app'),
         ]);
 
-        Statamic::booted(function () {
+        Statamic::booted(function (): void {
             Site::setCurrent('default');
 
             Blueprint::setDirectory(__DIR__.'/../resources/blueprints');

@@ -3,7 +3,7 @@
 use DuncanMcClean\SimpleCommerce\Fieldtypes\ProductVariantsFieldtype;
 use Statamic\Fields\Field;
 
-it('can preload', function () {
+it('can preload', function (): void {
     $preload = (new ProductVariantsFieldtype)
         ->setField(new Field('product_variants', []))
         ->preload();
@@ -20,7 +20,7 @@ it('can preload', function () {
         ->and($preload['options']['existing'])->toBeArray()->toHaveCount(0);
 });
 
-it('can preprocess', function () {
+it('can preprocess', function (): void {
     $preProcess = (new ProductVariantsFieldtype)
         ->setField(new Field('product_variants', []))
         ->preProcess([
@@ -40,7 +40,7 @@ it('can preprocess', function () {
         ->and($preProcess['options'][2]['price'])->toBeString()->toBe('17.99');
 });
 
-it('can process', function () {
+it('can process', function (): void {
     $process = (new ProductVariantsFieldtype)
         ->setField(new Field('product_variants', []))
         ->process([
@@ -60,7 +60,7 @@ it('can process', function () {
         ->and($process['options'][2]['price'])->toBeInt()->toBe(1799);
 });
 
-it('can process with no variants and no options', function () {
+it('can process with no variants and no options', function (): void {
     $process = (new ProductVariantsFieldtype)
         ->setField(new Field('product_variants', []))
         ->process([
@@ -71,7 +71,7 @@ it('can process with no variants and no options', function () {
     expect($process)->toBeNull();
 });
 
-it('can augment', function () {
+it('can augment', function (): void {
     $augment = (new ProductVariantsFieldtype)
         ->setField(new Field('product_variants', []))
         ->augment([
@@ -97,7 +97,7 @@ it('can augment', function () {
         ->and($augment['options'][2]['price']->value())->toBe('£17.99');
 });
 
-it('can preProcessIndex with no variants', function () {
+it('can preProcessIndex with no variants', function (): void {
     $preProcessIndex = (new ProductVariantsFieldtype)
         ->setField(new Field('product_variants', []))
         ->preProcessIndex([
@@ -108,7 +108,7 @@ it('can preProcessIndex with no variants', function () {
     expect($preProcessIndex)->toBeString()->toBe('No variants.');
 });
 
-it('can preProcessIndex with one variant', function () {
+it('can preProcessIndex with one variant', function (): void {
     $preProcessIndex = (new ProductVariantsFieldtype)
         ->setField(new Field('product_variants', []))
         ->preProcessIndex([
@@ -121,7 +121,7 @@ it('can preProcessIndex with one variant', function () {
     expect($preProcessIndex)->toBeString()->toBe('1 variant');
 });
 
-it('can preProcessIndex with multiple variants', function () {
+it('can preProcessIndex with multiple variants', function (): void {
     $preProcessIndex = (new ProductVariantsFieldtype)
         ->setField(new Field('product_variants', []))
         ->preProcessIndex([
@@ -136,7 +136,7 @@ it('can preProcessIndex with multiple variants', function () {
     expect($preProcessIndex)->toBeString()->toBe('3 variants');
 });
 
-it('returns extra validation rules', function () {
+it('returns extra validation rules', function (): void {
     $extraRules = (new ProductVariantsFieldtype)
         ->setField(new Field('product_variants', [
             'option_fields' => [

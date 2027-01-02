@@ -13,7 +13,7 @@ class CreateStatusLogTable extends Migration
      */
     public function up()
     {
-        Schema::create('status_log', function (Blueprint $table) {
+        Schema::create('status_log', function (Blueprint $table): void {
             $table->id();
             $table->string('order_id')->index();
             $table->string('status')->index();

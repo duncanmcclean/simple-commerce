@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Pipeline;
 
 uses()->group('calculator');
 
-it('calculates items total', function () {
+it('calculates items total', function (): void {
     $productA = Product::make()->price(1000)->save();
     $productB = Product::make()->price(6789)->save();
 

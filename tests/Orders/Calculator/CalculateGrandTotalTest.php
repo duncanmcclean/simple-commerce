@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Pipeline;
 
 uses()->group('calculator');
 
-it('calculates the grand total', function () {
+it('calculates the grand total', function (): void {
     $order = Order::make()
         ->itemsTotal(25000) // 25000 of products
         ->taxTotal(5000) // +5000 cuz of tax

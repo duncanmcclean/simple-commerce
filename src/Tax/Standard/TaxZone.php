@@ -77,7 +77,7 @@ class TaxZone
     {
         TaxRate::all()
             ->where('zone', $this->id())
-            ->each(function ($taxRate) {
+            ->each(function ($taxRate): void {
                 $taxRate->delete();
             });
 

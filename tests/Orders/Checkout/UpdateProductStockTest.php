@@ -15,7 +15,7 @@ use Statamic\Facades\Site;
 
 uses(SetupCollections::class);
 
-test('can decrease stock for standard product', function () {
+test('can decrease stock for standard product', function (): void {
     $product = Product::make()
         ->price(1200)
         ->stock(10)
@@ -45,7 +45,7 @@ test('can decrease stock for standard product', function () {
     expect($product->stock())->toBe(7);
 });
 
-test('ensure low stock event is fired when product stock is below threshold', function () {
+test('ensure low stock event is fired when product stock is below threshold', function (): void {
     Event::fake();
 
     Config::set('simple-commerce.low_stock_threshold', 8);
@@ -81,7 +81,7 @@ test('ensure low stock event is fired when product stock is below threshold', fu
     Event::assertDispatched(StockRunningLow::class);
 });
 
-test('can decrease stock for standard product with non localised stock field', function () {
+test('can decrease stock for standard product with non localised stock field', function (): void {
     $this->markTestIncomplete("Getting an error due to how we're setting up multi-site. Need to dig into it at some point.");
 
     File::deleteDirectory(base_path('content/collections/products'));
@@ -148,7 +148,7 @@ test('can decrease stock for standard product with non localised stock field', f
     expect($product->stock())->toBe(7);
 });
 
-test('can decrease stock for variant product', function () {
+test('can decrease stock for variant product', function (): void {
     $product = Product::make()
         ->productVariants([
             'variants' => [
@@ -195,11 +195,11 @@ test('can decrease stock for variant product', function () {
     expect($product->variant('Yellow_Large')->stock())->toBe(7);
 });
 
-test('can decrease stock for variant product with non localised stock field', function () {
+test('can decrease stock for variant product with non localised stock field', function (): void {
     $this->markTestIncomplete('TODO');
 });
 
-test('ensure low stock event is fired when variant stock is below threshold', function () {
+test('ensure low stock event is fired when variant stock is below threshold', function (): void {
     Event::fake();
 
     Config::set('simple-commerce.low_stock_threshold', 8);

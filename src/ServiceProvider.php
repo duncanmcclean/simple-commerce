@@ -160,7 +160,7 @@ class ServiceProvider extends AddonServiceProvider
             Tax\Standard\TaxZone::class,
         ]);
 
-        Statamic::booted(function () {
+        Statamic::booted(function (): void {
             $this
                 ->bootVendorAssets()
                 ->bindContracts()
@@ -171,7 +171,7 @@ class ServiceProvider extends AddonServiceProvider
         SimpleCommerce::bootTaxEngine();
         SimpleCommerce::bootShippingMethods();
 
-        Statamic::booted(function () {
+        Statamic::booted(function (): void {
             $this
                 ->bootStacheStores()
                 ->createNavItems()
@@ -252,7 +252,7 @@ class ServiceProvider extends AddonServiceProvider
         }
 
         foreach ($bindings as $contract => $implementation) {
-            $this->app->booted(function () use ($contract, $implementation) {
+            $this->app->booted(function () use ($contract, $implementation): void {
                 Statamic::repository($contract, $implementation);
             });
         }
@@ -323,7 +323,7 @@ class ServiceProvider extends AddonServiceProvider
 
     protected function createNavItems()
     {
-        Nav::extend(function ($nav) {
+        Nav::extend(function ($nav): void {
             if (
                 $this->isOrExtendsClass(SimpleCommerce::orderDriver()['repository'], EntryOrderRepository::class)
             ) {
@@ -405,7 +405,7 @@ class ServiceProvider extends AddonServiceProvider
 
     protected function registerPermissions()
     {
-        Permission::register('view coupons', function ($permission) {
+        Permission::register('view coupons', function ($permission): void {
             $permission->children([
                 Permission::make('edit coupons')->children([
                     Permission::make('create coupons'),
@@ -415,7 +415,7 @@ class ServiceProvider extends AddonServiceProvider
         });
 
         if (SimpleCommerce::isUsingStandardTaxEngine()) {
-            Permission::register('view tax rates', function ($permission) {
+            Permission::register('view tax rates', function ($permission): void {
                 $permission->children([
                     Permission::make('edit tax rates')->children([
                         Permission::make('create tax rates'),
@@ -424,7 +424,7 @@ class ServiceProvider extends AddonServiceProvider
                 ]);
             });
 
-            Permission::register('view tax categories', function ($permission) {
+            Permission::register('view tax categories', function ($permission): void {
                 $permission->children([
                     Permission::make('edit tax categories')->children([
                         Permission::make('create tax categories'),
@@ -433,7 +433,7 @@ class ServiceProvider extends AddonServiceProvider
                 ]);
             });
 
-            Permission::register('view tax zones', function ($permission) {
+            Permission::register('view tax zones', function ($permission): void {
                 $permission->children([
                     Permission::make('edit tax zones')->children([
                         Permission::make('create tax zones'),

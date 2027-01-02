@@ -111,7 +111,7 @@ class EloquentCustomerRepository implements RepositoryContract
             ->filter(function ($columnName) use ($customer) {
                 return $customer->has($columnName);
             })
-            ->each(function ($columnName) use (&$model, $customer) {
+            ->each(function ($columnName) use (&$model, $customer): void {
                 $model->{$columnName} = $customer->get($columnName);
             });
 

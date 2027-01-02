@@ -9,7 +9,7 @@ use Illuminate\Pipeline\Pipeline;
 
 uses(SetupCollections::class);
 
-test('can pass validation for standard product with enough stock', function () {
+test('can pass validation for standard product with enough stock', function (): void {
     $product = Product::make()
         ->price(1200)
         ->stock(10)
@@ -42,7 +42,7 @@ test('can pass validation for standard product with enough stock', function () {
     }
 });
 
-test('cant pass validation for standard product without enough stock to fulfill order', function () {
+test('cant pass validation for standard product without enough stock to fulfill order', function (): void {
     $product = Product::make()
         ->price(1200)
         ->stock(5)
@@ -74,7 +74,7 @@ test('cant pass validation for standard product without enough stock to fulfill 
     }
 });
 
-test('cant pass validation for standard product with no stock', function () {
+test('cant pass validation for standard product with no stock', function (): void {
     $product = Product::make()
         ->price(1200)
         ->stock(0)
@@ -106,7 +106,7 @@ test('cant pass validation for standard product with no stock', function () {
     }
 });
 
-test('can pass validation for variant product with enough stock', function () {
+test('can pass validation for variant product with enough stock', function (): void {
     $product = Product::make()
         ->productVariants([
             'variants' => [
@@ -155,7 +155,7 @@ test('can pass validation for variant product with enough stock', function () {
     }
 });
 
-test('cant pass validation for variant product without enough stock to fulfill order', function () {
+test('cant pass validation for variant product without enough stock to fulfill order', function (): void {
     $product = Product::make()
         ->productVariants([
             'variants' => [
@@ -203,7 +203,7 @@ test('cant pass validation for variant product without enough stock to fulfill o
     }
 });
 
-test('cant pass validation for variant product with no stock', function () {
+test('cant pass validation for variant product with no stock', function (): void {
     $product = Product::make()
         ->productVariants([
             'variants' => [

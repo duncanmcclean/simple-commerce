@@ -220,7 +220,7 @@ class CartTags extends SubTag
         if ($product = $this->params->get('product')) {
             $lineItemId = collect($this->getCart()->lineItems()->map->toArray())
                 ->where('product', $product)
-                ->when($this->params->get('variant'), function ($query, $variant) {
+                ->when($this->params->get('variant'), function ($query, $variant): void {
                     $query->where('variant', $variant);
                 })
                 ->pluck('id')
@@ -246,7 +246,7 @@ class CartTags extends SubTag
         if ($product = $this->params->get('product')) {
             $lineItemId = collect($this->getCart()->lineItems()->map->toArray())
                 ->where('product', $product)
-                ->when($this->params->get('variant'), function ($query, $variant) {
+                ->when($this->params->get('variant'), function ($query, $variant): void {
                     $query->where('variant', $variant);
                 })
                 ->pluck('id')

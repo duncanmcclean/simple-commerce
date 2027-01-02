@@ -16,7 +16,7 @@ class HandleDigitalProducts
             ->filter(function ($lineItem) {
                 return $lineItem->product()->get('product_type') === 'digital';
             })
-            ->each(function ($lineItem) use ($order) {
+            ->each(function ($lineItem) use ($order): void {
                 $order->updateLineItem($lineItem->id(), [
                     'metadata' => array_merge($lineItem->metadata()->toArray(), [
                         'license_key' => $licenseKey = LicenseKey::generate(),

@@ -65,7 +65,7 @@ class CouponBlueprint
                                         'display' => __('Coupon Code'),
                                         'validate' => [
                                             'required',
-                                            function ($attribute, $value, $fail) {
+                                            function ($attribute, $value, $fail): void {
                                                 if (! request()->route('coupon') && CouponFacade::findByCode($value)) {
                                                     $fail(__('A coupon with this code already exists.'));
                                                 }
@@ -118,7 +118,7 @@ class CouponBlueprint
                                         'width' => 50,
                                         'validate' => [
                                             'required',
-                                            function ($attribute, $value, $fail) {
+                                            function ($attribute, $value, $fail): void {
                                                 $mode = $value['mode'];
 
                                                 if (! in_array($mode, ['fixed', 'percentage'])) {

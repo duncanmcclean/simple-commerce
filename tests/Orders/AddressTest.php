@@ -4,7 +4,7 @@ use DuncanMcClean\SimpleCommerce\Countries;
 use DuncanMcClean\SimpleCommerce\Facades\Order;
 use DuncanMcClean\SimpleCommerce\Regions;
 
-test('can get address as array', function () {
+test('can get address as array', function (): void {
     $order = Order::make()
         ->merge([
             'billing_name' => 'John Smith',
@@ -32,7 +32,7 @@ test('can get address as array', function () {
     ]);
 });
 
-test('can get address as array with first name and last name', function () {
+test('can get address as array with first name and last name', function (): void {
     $order = Order::make()
         ->merge([
             'billing_first_name' => 'John',
@@ -61,7 +61,7 @@ test('can get address as array with first name and last name', function () {
     ]);
 });
 
-test('can get address as string', function () {
+test('can get address as string', function (): void {
     $order = Order::make()
         ->merge([
             'billing_name' => 'John Smith',
@@ -84,7 +84,7 @@ United Kingdom,
 G11 222')->toBe((string) $address);
 });
 
-test('can get address as string with first name and last name', function () {
+test('can get address as string with first name and last name', function (): void {
     $order = Order::make()
         ->merge([
             'billing_first_name' => 'John',
@@ -108,7 +108,7 @@ United Kingdom,
 G11 222')->toBe((string) $address);
 });
 
-test('can get name', function () {
+test('can get name', function (): void {
     $order = Order::make()
         ->merge([
             'billing_name' => 'John Smith',
@@ -127,7 +127,7 @@ test('can get name', function () {
     expect('John Smith')->toBe($address->name());
 });
 
-test('can get first name', function () {
+test('can get first name', function (): void {
     $order = Order::make()
         ->merge([
             'billing_name' => null,
@@ -146,7 +146,7 @@ test('can get first name', function () {
     expect('Joseph')->toBe($address->firstName());
 });
 
-test('can get last name', function () {
+test('can get last name', function (): void {
     $order = Order::make()
         ->merge([
             'billing_name' => null,
@@ -165,7 +165,7 @@ test('can get last name', function () {
     expect('Samuel')->toBe($address->lastName());
 });
 
-test('can get full name when name is one string', function () {
+test('can get full name when name is one string', function (): void {
     $order = Order::make()
         ->merge([
             'billing_name' => 'Joseph Samuel',
@@ -184,7 +184,7 @@ test('can get full name when name is one string', function () {
     expect('Joseph Samuel')->toBe($address->fullName());
 });
 
-test('can get full name when name is separate first and last names', function () {
+test('can get full name when name is separate first and last names', function (): void {
     $order = Order::make()
         ->merge([
             'billing_name' => null,
@@ -203,7 +203,7 @@ test('can get full name when name is separate first and last names', function ()
     expect('Joseph Matthews')->toBe($address->fullName());
 });
 
-test('can get address line 1', function () {
+test('can get address line 1', function (): void {
     $order = Order::make()
         ->merge([
             'billing_name' => 'John Smith',
@@ -220,7 +220,7 @@ test('can get address line 1', function () {
     expect('11 Test Street')->toBe($address->addressLine1());
 });
 
-test('can get address line 2', function () {
+test('can get address line 2', function (): void {
     $order = Order::make()
         ->merge([
             'billing_name' => 'John Smith',
@@ -240,7 +240,7 @@ test('can get address line 2', function () {
     expect('Cardonald')->toBe($address->addressLine2());
 });
 
-test('can get city', function () {
+test('can get city', function (): void {
     $order = Order::make()
         ->merge([
             'billing_name' => 'John Smith',
@@ -257,7 +257,7 @@ test('can get city', function () {
     expect('Glasgow')->toBe($address->city());
 });
 
-test('can get region', function () {
+test('can get region', function (): void {
     $order = Order::make()
         ->merge([
             'billing_name' => 'John Smith',
@@ -279,7 +279,7 @@ test('can get region', function () {
     ]);
 });
 
-test('can get country', function () {
+test('can get country', function (): void {
     $order = Order::make()
         ->merge([
             'billing_name' => 'John Smith',
@@ -300,7 +300,7 @@ test('can get country', function () {
     ]);
 });
 
-test('can get zip code', function () {
+test('can get zip code', function (): void {
     $order = Order::make()
         ->merge([
             'billing_name' => 'John Smith',

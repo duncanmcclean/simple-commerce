@@ -35,7 +35,7 @@ class DownloadController extends Controller
             }
 
             $product->toAugmentedArray()['downloadable_asset']->value()->get()
-                ->each(function (Asset $asset) use ($request, $order, $item, $product, &$zip) {
+                ->each(function (Asset $asset) use ($request, $order, $item, $product, &$zip): void {
                     if ($item->metadata()->has('download_history') && $product->has('download_limit')) {
                         if (collect($item->metadata()->get('download_history'))->count() >= $product->get('download_limit')) {
                             abort(405, "You've reached the download limit for this product.");
@@ -78,7 +78,7 @@ class DownloadController extends Controller
 
                     return $assetContainer->asset($assetPath);
                 })
-                ->each(function (Asset $asset) use ($request, $order, $item, $productVariant, &$zip) {
+                ->each(function (Asset $asset) use ($request, $order, $item, $productVariant, &$zip): void {
                     if ($item->metadata()->has('download_history') && $productVariant->has('download_limit')) {
                         if (collect($item->metadata()->get('download_history'))->count() >= $productVariant->get('download_limit')) {
                             abort(405, "You've reached the download limit for this product.");

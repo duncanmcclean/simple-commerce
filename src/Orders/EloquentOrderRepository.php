@@ -179,7 +179,7 @@ class EloquentOrderRepository implements RepositoryContract
             ->filter(function ($columnName) use ($order) {
                 return $order->has($columnName);
             })
-            ->each(function ($columnName) use (&$model, $order) {
+            ->each(function ($columnName) use (&$model, $order): void {
                 $model->{$columnName} = $order->get($columnName);
             });
 
@@ -192,7 +192,7 @@ class EloquentOrderRepository implements RepositoryContract
         $model->save();
 
         // Loop through status log events & create/update them in the database.
-        $order->statusLog()->map(function (StatusLogEvent $statusLogEvent) use ($model) {
+        $order->statusLog()->map(function (StatusLogEvent $statusLogEvent) use ($model): void {
             StatusLogModel::updateOrCreate(
                 ['order_id' => $model->id, 'status' => $statusLogEvent->status, 'timestamp' => $statusLogEvent->date()],
                 ['data' => $statusLogEvent->data ?? []]

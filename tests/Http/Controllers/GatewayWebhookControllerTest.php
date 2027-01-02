@@ -5,7 +5,7 @@ use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
 
-test('webhook route is not protected against request forgery', function () {
+test('webhook route is not protected against request forgery', function (): void {
     $route = Route::getRoutes()->getByName('statamic.simple-commerce.gateways.webhook');
 
     expect(Route::gatherRouteMiddleware($route))

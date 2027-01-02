@@ -10,11 +10,11 @@ use Illuminate\Support\Facades\Config;
 
 uses(SetupCollections::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useBasicTaxEngine();
 });
 
-test('can get line items', function () {
+test('can get line items', function (): void {
     $productOne = Product::make()->price(1000);
     $productOne->save();
 
@@ -42,7 +42,7 @@ test('can get line items', function () {
     expect(2)->toBe($lineItems->count());
 });
 
-test('can get line items when item has to be filtered out to a deleted product', function () {
+test('can get line items when item has to be filtered out to a deleted product', function (): void {
     $productOne = Product::make()->price(1000);
     $productOne->save();
 
@@ -67,7 +67,7 @@ test('can get line items when item has to be filtered out to a deleted product',
     expect(1)->toBe($lineItems->count());
 });
 
-test('can get line items when item has null product due to a deleted product and paid order', function () {
+test('can get line items when item has null product due to a deleted product and paid order', function (): void {
     $productOne = Product::make()->price(1000);
     $productOne->save();
 
@@ -92,7 +92,7 @@ test('can get line items when item has null product due to a deleted product and
     expect(2)->toBe($lineItems->count());
 });
 
-test('line items return empty if order has no items', function () {
+test('line items return empty if order has no items', function (): void {
     $order = Order::make();
     $order->save();
 
@@ -102,7 +102,7 @@ test('line items return empty if order has no items', function () {
     expect(0)->toBe($lineItems->count());
 });
 
-test('can use the totalIncludingTax method on a LineItem when tax is included in prices', function () {
+test('can use the totalIncludingTax method on a LineItem when tax is included in prices', function (): void {
     Config::set('simple-commerce.tax_engine_config.included_in_prices', true);
 
     $product = Product::make()->price(1000);
@@ -129,7 +129,7 @@ test('can use the totalIncludingTax method on a LineItem when tax is included in
     expect($lineItem->totalIncludingTax())->toBe(1000);
 });
 
-test('can use the totalIncludingTax method on a LineItem when tax is not included in prices', function () {
+test('can use the totalIncludingTax method on a LineItem when tax is not included in prices', function (): void {
     Config::set('simple-commerce.tax_engine_config.included_in_prices', false);
 
     $product = Product::make()->price(1000);
@@ -156,7 +156,7 @@ test('can use the totalIncludingTax method on a LineItem when tax is not include
     expect($lineItem->totalIncludingTax())->toBe(1200);
 });
 
-test('can update line item', function () {
+test('can update line item', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -188,7 +188,7 @@ test('can update line item', function () {
     expect($order->lineItems()->first()->metadata()->has('product_key'))->toBeTrue();
 });
 
-test('can clear line items', function () {
+test('can clear line items', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([

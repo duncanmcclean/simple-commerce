@@ -21,12 +21,12 @@ uses(SetupCollections::class);
 uses(RefreshContent::class);
 uses(PreventsSavingStacheItemsToDisk::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     Stache::store('entries')->clear();
     $this->repository = new EntryOrderRepository;
 });
 
-it('can get all orders', function () {
+it('can get all orders', function (): void {
     Order::make()->id('one')->save();
     Order::make()->id('two')->save();
     Order::make()->id('three')->save();
@@ -37,7 +37,7 @@ it('can get all orders', function () {
     expect($orders->map->id()->toArray())->toBe(['one', 'two', 'three']);
 });
 
-it('can query orders', function () {
+it('can query orders', function (): void {
     TestTime::freeze('Y-m-d H:i:s', '2024-01-29 13:40:25');
 
     Order::make()->id('one')
@@ -130,7 +130,7 @@ it('can query orders', function () {
         ->and($query->get()[1]->id())->toBe('three');
 });
 
-it('can find order', function () {
+it('can find order', function (): void {
     Order::make()->id('one')->save();
 
     $order = Order::find('one');
@@ -138,7 +138,7 @@ it('can find order', function () {
     expect($order)->toBeInstanceOf(OrderContract::class);
 });
 
-it('can findOrFail order', function () {
+it('can findOrFail order', function (): void {
     Order::make()->id('one')->save();
 
     $order = Order::findOrFail('one');
@@ -148,13 +148,13 @@ it('can findOrFail order', function () {
     expect(fn () => Order::findOrFail('two'))->toThrow(OrderNotFound::class);
 });
 
-it('can make order', function () {
+it('can make order', function (): void {
     $order = Order::make();
 
     expect($order)->toBeInstanceOf(OrderContract::class);
 });
 
-it('can save order', function () {
+it('can save order', function (): void {
     $order = Order::make()->grandTotal(1000);
 
     expect($order->resource())->toBeNull();
@@ -164,7 +164,7 @@ it('can save order', function () {
     expect($order->resource())->toBeInstanceOf(Statamic\Contracts\Entries\Entry::class);
 });
 
-it('can delete order', function () {
+it('can delete order', function (): void {
     $order = Order::make()->id('one')->save();
 
     expect($order->resource())->toBeInstanceOf(Statamic\Contracts\Entries\Entry::class);
@@ -174,7 +174,7 @@ it('can delete order', function () {
     expect($order->resource()->fresh())->toBeNull();
 });
 
-it('can generate order number from minimum order number', function () {
+it('can generate order number from minimum order number', function (): void {
     app()['config']->set('simple-commerce.minimum_order_number', 1000);
 
     $generateOrderNumber = (new Invader($this->repository))->generateOrderNumber();
@@ -182,7 +182,7 @@ it('can generate order number from minimum order number', function () {
     expect(1000)->toBe($generateOrderNumber);
 });
 
-it('can generate order number from previous order titles', function () {
+it('can generate order number from previous order titles', function (): void {
     Collection::find('orders')->titleFormats([])->save();
 
     Entry::make()
@@ -205,7 +205,7 @@ it('can generate order number from previous order titles', function () {
     expect(1237)->toBe($generateOrderNumber);
 });
 
-it('can generate order number from previous order number', function () {
+it('can generate order number from previous order number', function (): void {
     Collection::find('orders')->titleFormats([
         'default' => '#{order_number}',
     ])->save();

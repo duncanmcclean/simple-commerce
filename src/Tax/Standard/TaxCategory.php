@@ -60,7 +60,7 @@ class TaxCategory
     {
         TaxRate::all()
             ->where('category', $this->id())
-            ->each(function ($taxRate) {
+            ->each(function ($taxRate): void {
                 $taxRate->delete();
             });
 

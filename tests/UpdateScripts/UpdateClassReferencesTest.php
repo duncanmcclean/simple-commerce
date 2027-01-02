@@ -3,7 +3,7 @@
 use DuncanMcClean\SimpleCommerce\UpdateScripts\v6_0\UpdateClassReferences;
 use Statamic\Facades\Entry;
 
-it('updates reference to gateway class', function () {
+it('updates reference to gateway class', function (): void {
     $orderEntry = Entry::make()
         ->collection('orders')
         ->id('test')
@@ -22,7 +22,7 @@ it('updates reference to gateway class', function () {
     ]);
 });
 
-it('updates reference to shipping method class', function () {
+it('updates reference to shipping method class', function (): void {
     $orderEntry = Entry::make()
         ->collection('orders')
         ->id('test')

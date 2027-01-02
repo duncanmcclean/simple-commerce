@@ -7,7 +7,7 @@ use Statamic\Facades\Entry;
 
 uses(RefreshContent::class, SetupCollections::class);
 
-it('removes entries from the configured content directory', function ($collection) {
+it('removes entries from the configured content directory', function ($collection): void {
     $entry = Entry::make()
         ->collection($collection)
         ->slug('test-entry')

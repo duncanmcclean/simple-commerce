@@ -9,14 +9,14 @@ use Illuminate\Support\Carbon;
 uses(TestCase::class);
 uses(SetupCollections::class);
 
-test('product returns with raw price value', function () {
+test('product returns with raw price value', function (): void {
     $product = Product::make()->price(1500);
     $product->save();
 
     expect($product->resource()->raw_price)->toBe(1500);
 });
 
-test('order returns with order date value', function () {
+test('order returns with order date value', function (): void {
     $order = Order::make()->set('status_log', [
         ['status' => 'placed', 'timestamp' => Carbon::parse('1st January 2023')->timestamp, 'data' => []],
     ]);

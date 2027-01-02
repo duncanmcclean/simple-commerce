@@ -17,7 +17,7 @@ use DuncanMcClean\SimpleCommerce\Tests\Fixtures\Events\SomeRandomEventNotificati
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
 
-test('can send configured notification to customer', function () {
+test('can send configured notification to customer', function (): void {
     NotificationFacade::fake();
 
     Config::set('simple-commerce.notifications', [
@@ -49,7 +49,7 @@ test('can send configured notification to customer', function () {
     );
 });
 
-test('can send configured notification to order email', function () {
+test('can send configured notification to order email', function (): void {
     NotificationFacade::fake();
 
     Config::set('simple-commerce.notifications', [
@@ -78,7 +78,7 @@ test('can send configured notification to order email', function () {
     );
 });
 
-test('cant send configured notification to customer when no customer exists on the order', function () {
+test('cant send configured notification to customer when no customer exists on the order', function (): void {
     NotificationFacade::fake();
 
     Config::set('simple-commerce.notifications', [
@@ -105,7 +105,7 @@ test('cant send configured notification to customer when no customer exists on t
     );
 });
 
-test('can send configured notification to hard coded email address', function () {
+test('can send configured notification to hard coded email address', function (): void {
     NotificationFacade::fake();
 
     Config::set('simple-commerce.notifications', [
@@ -134,7 +134,7 @@ test('can send configured notification to hard coded email address', function ()
     );
 });
 
-test('can send configured notification to hard coded email address with antlers', function () {
+test('can send configured notification to hard coded email address with antlers', function (): void {
     NotificationFacade::fake();
 
     Config::set('simple-commerce.notifications', [
@@ -163,7 +163,7 @@ test('can send configured notification to hard coded email address with antlers'
     );
 });
 
-test('can send configured notification for order status event', function () {
+test('can send configured notification for order status event', function (): void {
     NotificationFacade::fake();
 
     Config::set('simple-commerce.notifications', [
@@ -195,7 +195,7 @@ test('can send configured notification for order status event', function () {
     );
 });
 
-test('can send configured notification for payment status event', function () {
+test('can send configured notification for payment status event', function (): void {
     NotificationFacade::fake();
 
     Config::set('simple-commerce.notifications', [
@@ -227,7 +227,7 @@ test('can send configured notification for payment status event', function () {
     );
 });
 
-test('can send configured notification for some random event', function () {
+test('can send configured notification for some random event', function (): void {
     NotificationFacade::fake();
 
     Config::set('simple-commerce.notifications', [
@@ -258,7 +258,7 @@ test('can send configured notification for some random event', function () {
     );
 });
 
-test('can send configured notification and ensure all events defined in notifications constructor are passed along', function () {
+test('can send configured notification and ensure all events defined in notifications constructor are passed along', function (): void {
     NotificationFacade::fake();
 
     Config::set('simple-commerce.notifications', [

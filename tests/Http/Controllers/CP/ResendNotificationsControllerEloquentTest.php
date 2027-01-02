@@ -15,7 +15,7 @@ use function Pest\Laravel\actingAs;
 uses(RefreshDatabase::class);
 uses(UseDatabaseContentDrivers::class);
 
-it('can resend notifications as a user who can edit orders', function () {
+it('can resend notifications as a user who can edit orders', function (): void {
     Notification::fake();
 
     Config::set('simple-commerce.notifications', [
@@ -39,7 +39,7 @@ it('can resend notifications as a user who can edit orders', function () {
     Notification::assertSentTimes(CustomerOrderShipped::class, 1);
 });
 
-it('cant resend notifications as a user who can only view orders', function () {
+it('cant resend notifications as a user who can only view orders', function (): void {
     Notification::fake();
 
     Config::set('simple-commerce.notifications', [

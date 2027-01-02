@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Statamic\CP\Column;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->fieldtype = new CouponFieldtype;
 
     Coupon::all()->each->delete();
@@ -37,7 +37,7 @@ beforeEach(function () {
         ->save();
 });
 
-test('can get index items', function () {
+test('can get index items', function (): void {
     $getIndexItems = $this->fieldtype->getIndexItems(new Request);
 
     expect($getIndexItems instanceof Collection)->toBeTrue();
@@ -57,7 +57,7 @@ test('can get index items', function () {
     ]);
 });
 
-test('can get columns', function () {
+test('can get columns', function (): void {
     $getColumns = (new Invader($this->fieldtype))->getColumns();
 
     expect($getColumns)->toBeArray();
@@ -75,7 +75,7 @@ test('can get columns', function () {
     expect('Redeemed')->toBe($getColumns[2]->label());
 });
 
-test('can return as item array', function () {
+test('can return as item array', function (): void {
     $toItemArray = $this->fieldtype->toItemArray('foo');
 
     expect($toItemArray)->toBeArray();
@@ -87,7 +87,7 @@ test('can return as item array', function () {
 });
 
 /** @see https://github.com/duncanmcclean/simple-commerce/issues/1322 */
-test('can return as item array when coupon has been deleted', function () {
+test('can return as item array when coupon has been deleted', function (): void {
     $toItemArray = $this->fieldtype->toItemArray('deleted');
 
     $this->assertSame($toItemArray, [
@@ -97,7 +97,7 @@ test('can return as item array when coupon has been deleted', function () {
     ]);
 });
 
-test('can preprocess index', function () {
+test('can preprocess index', function (): void {
     $preProcessIndex = $this->fieldtype->preProcessIndex('foo');
 
     expect($preProcessIndex instanceof Collection)->toBeTrue();
@@ -110,13 +110,13 @@ test('can preprocess index', function () {
     ]);
 });
 
-test('can preprocess index with no country', function () {
+test('can preprocess index with no country', function (): void {
     $preProcessIndex = $this->fieldtype->preProcessIndex(null);
 
     expect($preProcessIndex)->toBeNull();
 });
 
-test('can preprocess with multiple countries', function () {
+test('can preprocess with multiple countries', function (): void {
     $preProcessIndex = $this->fieldtype->preProcessIndex(['foo', 'rad']);
 
     expect($preProcessIndex instanceof Collection)->toBeTrue();
@@ -136,7 +136,7 @@ test('can preprocess with multiple countries', function () {
 });
 
 /** @see https://github.com/duncanmcclean/simple-commerce/issues/1322 */
-test('can preprocess index when coupon has been deleted', function () {
+test('can preprocess index when coupon has been deleted', function (): void {
     $preProcessIndex = $this->fieldtype->preProcessIndex(['deleted', 'foo']);
 
     expect($preProcessIndex)->toHaveCount(1);

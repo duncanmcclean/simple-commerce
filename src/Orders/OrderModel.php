@@ -63,7 +63,7 @@ class OrderModel extends Model
     public function scopeRunwayListing(Builder $query): Builder
     {
         return $query
-            ->leftJoin('status_log', function ($join) {
+            ->leftJoin('status_log', function ($join): void {
                 $join->on('status_log.order_id', '=', 'orders.id')
                     ->where('status_log.status', 'placed');
             })
@@ -77,8 +77,8 @@ class OrderModel extends Model
             ->where('order_number', 'like', "%$searchQuery%")
             ->orWhere('grand_total', 'like', '%'.str_replace('.', '', $searchQuery).'%')
             ->orWhere('items_total', 'like', '%'.str_replace('.', '', $searchQuery).'%')
-            ->when($this->isOrExtendsClass(SimpleCommerce::customerDriver()['repository'], EloquentCustomerRepository::class), function ($query) use ($searchQuery) {
-                $query->orWhereHas('customer', function ($query) use ($searchQuery) {
+            ->when($this->isOrExtendsClass(SimpleCommerce::customerDriver()['repository'], EloquentCustomerRepository::class), function ($query) use ($searchQuery): void {
+                $query->orWhereHas('customer', function ($query) use ($searchQuery): void {
                     $query->where('name', 'like', "%$searchQuery%")
                         ->orWhere('email', 'like', "%$searchQuery%");
                 });

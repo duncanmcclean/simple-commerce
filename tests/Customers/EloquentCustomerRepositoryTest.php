@@ -11,7 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 uses(UseDatabaseContentDrivers::class);
 
-it('can get all customers', function () {
+it('can get all customers', function (): void {
     CustomerModel::create([
         'name' => 'CJ Cregg',
         'email' => 'cj@whitehouse.gov',
@@ -37,7 +37,7 @@ it('can get all customers', function () {
     ]);
 });
 
-it('can query customers', function () {
+it('can query customers', function (): void {
     CustomerModel::create([
         'name' => 'CJ Cregg',
         'email' => 'cj@whitehouse.gov',
@@ -69,7 +69,7 @@ it('can query customers', function () {
         ->and($query->get()[0]->email())->toBe('cj@whitehouse.gov');
 });
 
-it('can find customer by id', function () {
+it('can find customer by id', function (): void {
     $customer = CustomerModel::create([
         'name' => 'CJ Cregg',
         'email' => 'cj@whitehouse.gov',
@@ -86,7 +86,7 @@ it('can find customer by id', function () {
     expect('Press Secretary')->toBe($find->get('role'));
 });
 
-it('can findOrFail customer by id', function () {
+it('can findOrFail customer by id', function (): void {
     $customer = CustomerModel::create([
         'name' => 'CJ Cregg',
         'email' => 'cj@whitehouse.gov',
@@ -105,7 +105,7 @@ it('can findOrFail customer by id', function () {
     expect(fn () => Customer::findOrFail(123))->toThrow(CustomerNotFound::class);
 });
 
-it('can find customer by email', function () {
+it('can find customer by email', function (): void {
     $customer = CustomerModel::create([
         'name' => 'CJ Cregg',
         'email' => 'cj@whitehouse.gov',
@@ -122,7 +122,7 @@ it('can find customer by email', function () {
     expect('Press Secretary')->toBe($find->get('role'));
 });
 
-it('can find customer with custom column', function () {
+it('can find customer with custom column', function (): void {
     $customer = CustomerModel::create([
         'name' => 'CJ Cregg',
         'email' => 'cj@whitehouse.gov',
@@ -141,7 +141,7 @@ it('can find customer with custom column', function () {
     expect('Orange')->toBe($find->get('favourite_colour'));
 });
 
-it('can create customer', function () {
+it('can create customer', function (): void {
     $create = Customer::make()
         ->email('sam@whitehouse.gov')
         ->data([
@@ -155,7 +155,7 @@ it('can create customer', function () {
     expect('sam@whitehouse.gov')->toBe($create->email());
 });
 
-it('can save customer', function () {
+it('can save customer', function (): void {
     $customerRecord = CustomerModel::create([
         'name' => 'CJ Cregg',
         'email' => 'cj@whitehouse.gov',
@@ -174,7 +174,7 @@ it('can save customer', function () {
     expect(true)->toBe($customer->get('is_senior_advisor'));
 });
 
-it('can save customer with custom column', function () {
+it('can save customer with custom column', function (): void {
     $customerRecord = CustomerModel::create([
         'name' => 'CJ Cregg',
         'email' => 'cj@whitehouse.gov',
@@ -193,7 +193,7 @@ it('can save customer with custom column', function () {
     expect('Yellow')->toBe($customer->get('favourite_colour'));
 });
 
-it('can delete customer', function () {
+it('can delete customer', function (): void {
     $customerRecord = CustomerModel::create([
         'name' => 'CJ Cregg',
         'email' => 'cj@whitehouse.gov',
