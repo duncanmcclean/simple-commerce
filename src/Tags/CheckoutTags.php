@@ -8,10 +8,12 @@ use DuncanMcClean\SimpleCommerce\Exceptions\PreventCheckout;
 use DuncanMcClean\SimpleCommerce\Facades\Gateway;
 use DuncanMcClean\SimpleCommerce\Orders\Cart\Drivers\CartDriver;
 use DuncanMcClean\SimpleCommerce\Orders\Checkout\CheckoutValidationPipeline;
+use DuncanMcClean\SimpleCommerce\Orders\Checkout\RedeemCoupon;
 use DuncanMcClean\SimpleCommerce\Orders\OrderStatus;
 use DuncanMcClean\SimpleCommerce\Orders\PaymentStatus;
 use DuncanMcClean\SimpleCommerce\SimpleCommerce;
 use Exception;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Session;
 
@@ -89,8 +91,27 @@ class CheckoutTags extends SubTag
         // If the cart total is 0, don't redirect to the payment gateway,
         // mark the order as paid here and redirect to the success page
         if ($cart->grandTotal() === 0) {
-            $cart->updateOrderStatus(OrderStatus::Placed);
-            $cart->updatePaymentStatus(PaymentStatus::Paid);
+            try {
+                Cache::lock("simple-commerce:order:{$cart->id()}", 120)
+                    ->block(15, function () use ($cart) {
+                        $cart->fresh();
+
+                        if ($cart->status() === OrderStatus::Cancelled) {
+                            throw new PreventCheckout(__('This order has been cancelled.'));
+                        }
+
+                        if ($cart->paymentStatus() !== PaymentStatus::Unpaid) {
+                            return;
+                        }
+
+                        app(RedeemCoupon::class)->handle($cart, fn ($cart) => $cart);
+
+                        $cart->updateOrderStatus(OrderStatus::Placed);
+                        $cart->updatePaymentStatus(PaymentStatus::Paid);
+                    });
+            } catch (PreventCheckout $e) {
+                return Redirect::back()->withErrors($e->getMessage());
+            }
 
             $this->forgetCart();
 

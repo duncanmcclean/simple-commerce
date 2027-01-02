@@ -7,8 +7,8 @@ use Illuminate\Pipeline\Pipeline;
 class CheckoutPipeline extends Pipeline
 {
     protected $pipes = [
-        StoreCustomerOrders::class,
         RedeemCoupon::class,
+        StoreCustomerOrders::class,
         UpdateProductStock::class,
         HandleDigitalProducts::class,
     ];

@@ -8,10 +8,10 @@ use DuncanMcClean\SimpleCommerce\Currency;
 use DuncanMcClean\SimpleCommerce\Exceptions\CustomerNotFound;
 use DuncanMcClean\SimpleCommerce\Exceptions\GatewayCheckoutFailed;
 use DuncanMcClean\SimpleCommerce\Exceptions\PayPalDetailsMissingOnOrderException;
+use DuncanMcClean\SimpleCommerce\Exceptions\RefundFailed;
 use DuncanMcClean\SimpleCommerce\Facades\Customer;
 use DuncanMcClean\SimpleCommerce\Facades\Order as OrderFacade;
 use DuncanMcClean\SimpleCommerce\Gateways\BaseGateway;
-use DuncanMcClean\SimpleCommerce\Gateways\Response;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use PayPalCheckoutSdk\Core\PayPalHttpClient;
@@ -122,15 +122,15 @@ class PayPalGateway extends BaseGateway implements Gateway
     {
         $this->setupPayPal();
 
-        // Because PayPal is sometimes an utter pain, we don't get any captures in the
-        // response. So we just have to tell the user we can't process the refund.
-        if (! isset($order->get('gateway')['data']['purchase_units'][0]['payments']['captures'][0]['id'])) {
-            return new Response(false, [
-                'message' => 'Sorry, a capture ID could not be found for this order.',
-            ]);
+        $captureId = data_get($order->gatewayData()?->data(), 'purchase_units.0.payments.captures.0.id');
+
+        if (! $captureId) {
+            throw new RefundFailed('PayPal: No capture ID was provided to action a refund.');
         }
 
-        $request = new CapturesRefundRequest($order->get('gateway')['data']['purchase_units'][0]['payments']['captures'][0]['id']);
+        $request = new CapturesRefundRequest($captureId);
+        $request->payPalRequestId('sc-refund-'.substr(hash('sha256', $captureId), 0, 28));
+        $request->prefer('return=representation');
 
         /** @var \PayPalHttp\HttpResponse $response */
         $response = $this->paypalClient->execute($request);
@@ -172,6 +172,7 @@ class PayPalGateway extends BaseGateway implements Gateway
 
         if ($payload['event_type'] === 'CHECKOUT.ORDER.APPROVED') {
             $request = new OrdersCaptureRequest($payload['resource']['id']);
+            $request->payPalRequestId('sc-capture-'.substr(hash('sha256', $payload['resource']['id']), 0, 27));
             $request->prefer('return=representation');
 
             /** @var \PayPalHttp\HttpResponse $response */
@@ -188,44 +189,47 @@ class PayPalGateway extends BaseGateway implements Gateway
                 return new HttpResponse;
             }
 
-            if (is_null($order->customer()) && $responseBody['payer']['name'] && $responseBody['payer']['email_address']) {
-                try {
-                    $customer = Customer::findByEmail($responseBody['payer']['email_address']);
-                } catch (CustomerNotFound $e) {
-                    $customer = Customer::make()
-                        ->email($responseBody['payer']['email_address'])
-                        ->data([
-                            'name' => $responseBody['payer']['name']['given_name'].' '.$responseBody['payer']['name']['surname'],
-                        ]);
-
-                    $customer->save();
-                }
-
-                $order
-                    ->customer($customer->id())
-                    ->save();
-            }
-
-            if (! $order->shippingAddress() && isset($responseBody['purchase_units'][0]['shipping']['address'])) {
-                $paypalShipping = $responseBody['purchase_units'][0]['shipping'];
-
-                $order
-                    ->set('shipping_name', $paypalShipping['name']['full_name'])
-                    ->set('shipping_address', $paypalShipping['address']['address_line_1'])
-                    ->set('shipping_city', $paypalShipping['address']['admin_area_2'])
-                    ->set('shipping_region', $paypalShipping['address']['admin_area_1'])
-                    ->set('shipping_country', $paypalShipping['address']['country_code'])
-                    ->set('shipping_postal_code', $paypalShipping['address']['postal_code'])
-                    ->save();
-            }
-
-            $order->gatewayData(data: $responseBody);
-            $order->save();
-
-            $this->markOrderAsPaid($order);
+            $this->completePayment($order, payment: $responseBody);
         }
 
         return new HttpResponse;
+    }
+
+    protected function updateOrderFromPayment(Order $order, array $payment): bool
+    {
+        if (! $this->captureMatchesOrder($order, $payment['purchase_units'][0]['payments']['captures'][0])) {
+            return false;
+        }
+
+        if (is_null($order->customer()) && $payment['payer']['name'] && $payment['payer']['email_address']) {
+            try {
+                $customer = Customer::findByEmail($payment['payer']['email_address']);
+            } catch (CustomerNotFound $e) {
+                $customer = Customer::make()
+                    ->email($payment['payer']['email_address'])
+                    ->data([
+                        'name' => $payment['payer']['name']['given_name'].' '.$payment['payer']['name']['surname'],
+                    ]);
+
+                $customer->save();
+            }
+
+            $order->customer($customer->id());
+        }
+
+        if (! $order->shippingAddress() && isset($payment['purchase_units'][0]['shipping']['address'])) {
+            $paypalShipping = $payment['purchase_units'][0]['shipping'];
+
+            $order
+                ->set('shipping_name', $paypalShipping['name']['full_name'])
+                ->set('shipping_address', $paypalShipping['address']['address_line_1'])
+                ->set('shipping_city', $paypalShipping['address']['admin_area_2'])
+                ->set('shipping_region', $paypalShipping['address']['admin_area_1'])
+                ->set('shipping_country', $paypalShipping['address']['country_code'])
+                ->set('shipping_postal_code', $paypalShipping['address']['postal_code']);
+        }
+
+        return parent::updateOrderFromPayment($order, $payment);
     }
 
     private function captureMatchesOrder(Order $order, array $capture): bool

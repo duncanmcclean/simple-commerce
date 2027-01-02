@@ -121,7 +121,11 @@ test('can redirect user to confirmation page instead of offsite gateway when ord
 
     $cart->save();
 
-    $coupon = Coupon::make()->code('FREEBIE')->value(100)->type('percentage');
+    $coupon = Coupon::make()
+        ->code('FREEBIE')
+        ->value(100)
+        ->type('percentage')
+        ->set('maximum_uses', 1);
     $coupon->save();
 
     $cart->coupon($coupon);
@@ -142,6 +146,7 @@ test('can redirect user to confirmation page instead of offsite gateway when ord
     $usage = $this->tag->wildcard('testoffsitegateway');
 
     expect(PaymentStatus::Paid)->toBe($cart->fresh()->paymentStatus());
+    expect($coupon->fresh()->get('redeemed'))->toBe(1);
     expect($usage->getSession()->get('cart'))->not->toHaveKey('customer')->not->toHaveKey('customer_id');
 });
 

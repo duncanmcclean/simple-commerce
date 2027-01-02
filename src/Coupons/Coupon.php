@@ -6,8 +6,10 @@ use Carbon\Carbon;
 use DuncanMcClean\SimpleCommerce\Contracts\Coupon as Contract;
 use DuncanMcClean\SimpleCommerce\Contracts\Order;
 use DuncanMcClean\SimpleCommerce\Currency;
+use DuncanMcClean\SimpleCommerce\Exceptions\CouponMaximumUsesReached;
 use DuncanMcClean\SimpleCommerce\Facades\Coupon as CouponFacade;
 use DuncanMcClean\SimpleCommerce\Facades\Order as OrderFacade;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Statamic\Data\ContainsData;
 use Statamic\Data\ExistsAsFile;
@@ -156,12 +158,20 @@ class Coupon implements Contract
 
     public function redeem(): self
     {
-        $redeemed = $this->has('redeemed') ? $this->get('redeemed') : 0;
+        return Cache::lock("simple-commerce:coupon:{$this->id()}", 30)
+            ->block(15, function () {
+                $this->fresh();
 
-        $this->set('redeemed', $redeemed + 1);
-        $this->save();
+                $redeemedCount = $this->get('redeemed', 0);
 
-        return $this;
+                if ($this->get('maximum_uses') !== null && $redeemedCount >= $this->get('maximum_uses')) {
+                    throw new CouponMaximumUsesReached(__('This coupon has reached its maximum number of uses.'));
+                }
+
+                return $this
+                    ->set('redeemed', $redeemedCount + 1)
+                    ->save();
+            });
     }
 
     protected function isProductSpecific(): bool

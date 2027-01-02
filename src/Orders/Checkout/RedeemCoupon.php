@@ -9,8 +9,11 @@ class RedeemCoupon
 {
     public function handle(Order $order, Closure $next)
     {
-        if ($order->coupon()) {
-            $order->coupon()->redeem();
+        if (($coupon = $order->coupon()) && $order->get('redeemed_coupon') !== $coupon->id()) {
+            $coupon->redeem();
+            $order
+                ->set('redeemed_coupon', $coupon->id())
+                ->save();
         }
 
         return $next($order);

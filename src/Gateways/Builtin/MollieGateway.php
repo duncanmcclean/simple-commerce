@@ -15,7 +15,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Mollie\Api\MollieApiClient;
-use Mollie\Api\Resources\Payment;
 use Mollie\Api\Types\PaymentStatus as MolliePaymentStatus;
 use Statamic\Facades\Site;
 use Statamic\Statamic;
@@ -73,14 +72,16 @@ class MollieGateway extends BaseGateway implements Gateway
 
         $payment = $this->mollie->payments->get($paymentId);
 
-        $payment->refund([
+        $this->mollie->setIdempotencyKey('sc-refund-'.$paymentId);
+
+        $refund = $payment->refund([
             'amount' => [
                 'currency' => Currency::get($order->site())['code'],
                 'value' => (string) substr_replace($order->grandTotal(), '.', -2, 0),
             ],
         ]);
 
-        return [];
+        return ['id' => $refund->id, 'status' => $refund->status];
     }
 
     public function callback(Request $request): bool
@@ -111,14 +112,13 @@ class MollieGateway extends BaseGateway implements Gateway
                 return;
             }
 
-            if (! $this->paymentMatchesOrder($order, $payment)) {
+            $paymentData = Arr::except((array) $payment, ["\x00*\x00client", '_links']);
+
+            if (! $this->paymentMatchesOrder($order, $paymentData)) {
                 return;
             }
 
-            $order->gatewayData(data: Arr::except((array) $payment, ["\x00*\x00client", '_links']));
-            $order->save();
-
-            $this->markOrderAsPaid($order);
+            $this->completePayment($order, payment: $paymentData);
         }
 
         if ($payment->status === MolliePaymentStatus::STATUS_FAILED) {
@@ -153,10 +153,19 @@ class MollieGateway extends BaseGateway implements Gateway
         }
     }
 
-    private function paymentMatchesOrder(Order $order, Payment $payment): bool
+    protected function updateOrderFromPayment(Order $order, array $payment): bool
     {
-        return (int) round($payment->amount->value * 100) === (int) $order->grandTotal()
-            && $payment->amount->currency === Currency::get($order->site())['code'];
+        if (! $this->paymentMatchesOrder($order, $payment)) {
+            return false;
+        }
+
+        return parent::updateOrderFromPayment($order, $payment);
+    }
+
+    private function paymentMatchesOrder(Order $order, array $payment): bool
+    {
+        return (int) round(data_get($payment, 'amount.value') * 100) === (int) $order->grandTotal()
+            && data_get($payment, 'amount.currency') === Currency::get($order->site())['code'];
     }
 
     public function fieldtypeDisplay($value): array
