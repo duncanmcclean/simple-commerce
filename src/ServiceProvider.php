@@ -153,6 +153,13 @@ class ServiceProvider extends AddonServiceProvider
     {
         parent::boot();
 
+        $this->registerSerializableClasses([
+            Coupons\Coupon::class,
+            Tax\Standard\TaxCategory::class,
+            Tax\Standard\TaxRate::class,
+            Tax\Standard\TaxZone::class,
+        ]);
+
         Statamic::booted(function () {
             $this
                 ->bootVendorAssets()
