@@ -72,7 +72,9 @@ class MollieGateway extends BaseGateway implements Gateway
 
         $payment = $this->mollie->payments->get($paymentId);
 
-        $this->mollie->setIdempotencyKey('sc-refund-'.$paymentId);
+        if (method_exists($this->mollie, 'setIdempotencyKey')) {
+            $this->mollie->setIdempotencyKey('sc-refund-'.$paymentId);
+        }
 
         $refund = $payment->refund([
             'amount' => [
