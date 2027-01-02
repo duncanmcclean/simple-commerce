@@ -17,6 +17,7 @@ use DuncanMcClean\SimpleCommerce\Orders\Checkout\CheckoutValidationPipeline;
 use DuncanMcClean\SimpleCommerce\Orders\OrderStatus;
 use DuncanMcClean\SimpleCommerce\Orders\PaymentStatus;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Statamic\Facades\Site;
 use Statamic\Sites\Site as SitesSite;
@@ -35,6 +36,12 @@ class CheckoutController extends BaseActionController
     {
         $this->request = $request;
         $this->order = $this->getCart();
+
+        if ($this->order->status() === OrderStatus::Cancelled) {
+            $this->forgetCart();
+
+            return $this->withErrors($request, __('This order has been cancelled. Please contact the store about your payment.'));
+        }
 
         try {
             event(new PreCheckout($this->order, $this->request));
@@ -116,8 +123,6 @@ class CheckoutController extends BaseActionController
         $this->order = $this->order->recalculate();
 
         if ($this->order->grandTotal() <= 0) {
-            $this->order->updatePaymentStatus(PaymentStatus::Paid);
-
             return $this;
         }
 
@@ -140,25 +145,38 @@ class CheckoutController extends BaseActionController
 
     protected function postCheckout(): self
     {
-        $this->order = app(CheckoutPipeline::class)
-            ->send($this->order)
-            ->thenReturn();
+        return Cache::lock("simple-commerce:order:{$this->order->id()}", 120)
+            ->block(15, function () {
+                $this->order->fresh();
 
-        if (
-            ! $this->request->has('gateway')
-            && $this->order->status() !== PaymentStatus::Paid
-            && $this->order->grandTotal() === 0
-        ) {
-            $this->order->updatePaymentStatus(PaymentStatus::Paid);
-        }
+                if ($this->order->status() === OrderStatus::Cancelled) {
+                    $this->forgetCart();
 
-        $this->order->updateOrderStatus(OrderStatus::Placed);
+                    throw new PreventCheckout(__('This order has been cancelled. Please contact the store about your payment.'));
+                }
 
-        $this->forgetCart();
+                if ($this->order->status() !== OrderStatus::Cart) {
+                    $this->forgetCart();
 
-        event(new PostCheckout($this->order, $this->request));
+                    return $this;
+                }
 
-        return $this;
+                $this->order = app(CheckoutPipeline::class)
+                    ->send($this->order)
+                    ->thenReturn();
+
+                if ($this->order->paymentStatus() !== PaymentStatus::Paid && $this->order->grandTotal() <= 0) {
+                    $this->order->updatePaymentStatus(PaymentStatus::Paid);
+                }
+
+                $this->order->updateOrderStatus(OrderStatus::Placed);
+
+                $this->forgetCart();
+
+                event(new PostCheckout($this->order, $this->request));
+
+                return $this;
+            });
     }
 
     protected function guessSiteFromRequest(): SitesSite

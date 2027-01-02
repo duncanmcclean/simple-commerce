@@ -112,7 +112,7 @@ class StripeGateway extends BaseGateway implements Gateway
             throw new GatewayCheckoutFailed('The amount paid does not match the order total. Please try again.');
         }
 
-        $this->markOrderAsPaid($order);
+        $this->completePayment($order, payment: $paymentIntent->toArray());
 
         return [
             'id' => $paymentMethod->id,
@@ -122,6 +122,23 @@ class StripeGateway extends BaseGateway implements Gateway
             'livemode' => $paymentMethod->livemode,
             'payment_intent' => $paymentIntent->id,
         ];
+    }
+
+    protected function updateOrderFromPayment(OrderContract $order, array $payment): bool
+    {
+        if (! $this->paymentMatchesOrder($order, $payment['amount_received'], $payment['currency'])) {
+            if ($this->inCardElementsMode()) {
+                throw new GatewayCheckoutFailed('The amount paid does not match the order total. Please try again.');
+            }
+
+            return false;
+        }
+
+        $order->gatewayData(data: $this->inCardElementsMode()
+            ? ['payment_intent' => $payment['id']]
+            : ['id' => $payment['id']]);
+
+        return true;
     }
 
     private function paymentMatchesOrder(OrderContract $order, int $amount, string $currency): bool
@@ -141,19 +158,9 @@ class StripeGateway extends BaseGateway implements Gateway
     {
         $this->setUpWithStripe();
 
-        $paymentIntent = null;
-
-        if ($order->gatewayData()->data()->has('payment_intent')) {
-            $paymentIntent = $order->gatewayData()->data()->get('payment_intent');
-        }
-
-        if ($order->gatewayData()->data()->has('id')) {
-            $paymentIntent = $order->gatewayData()->data()->get('id');
-        }
-
-        if (isset($order->get('stripe')['intent'])) {
-            $paymentIntent = $order->get('stripe')['intent'];
-        }
+        $paymentIntent = $order->gatewayData()?->data()?->get('payment_intent')
+            ?? $order->gatewayData()?->data()?->get('id')
+            ?? $order->get('stripe')['intent'] ?? null;
 
         if (! $paymentIntent) {
             throw new RefundFailed('Stripe: No Payment Intent was provided to action a refund.');
@@ -162,6 +169,8 @@ class StripeGateway extends BaseGateway implements Gateway
         try {
             $refund = Refund::create([
                 'payment_intent' => $paymentIntent,
+            ], [
+                'idempotency_key' => 'sc-refund-'.$paymentIntent,
             ]);
         } catch (ApiErrorException $e) {
             throw new RefundFailed($e->getMessage());
@@ -169,6 +178,7 @@ class StripeGateway extends BaseGateway implements Gateway
 
         return [
             'id' => $refund->id,
+            'status' => $refund->status,
             'amount' => $refund->amount,
             'payment_intent' => $refund->payment_intent,
         ];
@@ -222,10 +232,7 @@ class StripeGateway extends BaseGateway implements Gateway
                 return new Response('Webhook received but the amount paid does not match the order total', 400);
             }
 
-            $order->gatewayData(data: ['id' => $data['id']]);
-            $order->save();
-
-            $this->markOrderAsPaid($order);
+            $this->completePayment($order, payment: $data);
 
             return new Response('Webhook handled', 200);
         }

@@ -2,6 +2,7 @@
 
 use DuncanMcClean\SimpleCommerce\Coupons\Coupon as CouponsCoupon;
 use DuncanMcClean\SimpleCommerce\Coupons\CouponType;
+use DuncanMcClean\SimpleCommerce\Exceptions\CouponMaximumUsesReached;
 use DuncanMcClean\SimpleCommerce\Facades\Coupon;
 use DuncanMcClean\SimpleCommerce\Facades\Customer;
 use Statamic\Facades\Stache;
@@ -126,6 +127,37 @@ test('can delete', function () {
     $create->delete();
 
     $this->assertFileDoesNotExist($create->path());
+});
+
+test('redeems only the available uses even with stale coupon instances', function () {
+    $coupon = Coupon::make()
+        ->code('limited')
+        ->type('fixed')
+        ->value(200)
+        ->data(['redeemed' => 1, 'maximum_uses' => 3])
+        ->save();
+
+    $staleCoupon = clone $coupon;
+
+    $coupon->redeem();
+    $staleCoupon->redeem();
+
+    expect($coupon->fresh()->get('redeemed'))->toBe(3);
+    expect(fn () => $coupon->redeem())->toThrow(CouponMaximumUsesReached::class);
+    expect($coupon->fresh()->get('redeemed'))->toBe(3);
+});
+
+test('redeems coupons without a maximum', function () {
+    $coupon = Coupon::make()
+        ->code('unlimited')
+        ->type('fixed')
+        ->value(200)
+        ->data(['redeemed' => 50])
+        ->save();
+
+    $coupon->redeem();
+
+    expect($coupon->fresh()->get('redeemed'))->toBe(51);
 });
 
 test('is valid when limited to certain products when product is in cart', function () {

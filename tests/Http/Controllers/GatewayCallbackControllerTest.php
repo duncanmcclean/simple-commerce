@@ -17,7 +17,7 @@ it('handles a successful callback response from the gateway', function () {
     CallbackTestGateway::$expectedCallbackResult = true;
     SimpleCommerce::registerGateway(CallbackTestGateway::class, []);
 
-    $order = Order::make()->id('abc')->save();
+    $order = Order::make()->id('abc')->paymentStatus(PaymentStatus::Paid)->save();
     $order->save();
 
     withSession(['simple-commerce-cart' => 'abc'])
@@ -37,7 +37,7 @@ it('does not expose the customer profile in a successful callback response', fun
 
     $customer = Customer::make()->email('callback-customer@example.com')->data(['name' => 'Private Name'])->save();
     $product = Product::make()->price(1234)->data(['title' => 'Callback Product', 'sku' => 'SKU-123'])->save();
-    $order = Order::make()->customer($customer->id())->lineItems([
+    $order = Order::make()->customer($customer->id())->paymentStatus(PaymentStatus::Paid)->lineItems([
         ['id' => Stache::generateId(), 'product' => $product->id(), 'quantity' => 1, 'total' => 1234],
     ])->save();
 
@@ -114,7 +114,7 @@ it('gets the order ID from the request', function () {
     CallbackTestGateway::$expectedCallbackResult = true;
     SimpleCommerce::registerGateway(CallbackTestGateway::class, []);
 
-    $order = Order::make()->id('abc')->save();
+    $order = Order::make()->id('abc')->paymentStatus(PaymentStatus::Paid)->save();
     $order->save();
 
     withSession(['simple-commerce-cart' => 'abc'])
@@ -155,7 +155,7 @@ it('redirects to a same-host url after a successful callback', function () {
     CallbackTestGateway::$expectedCallbackResult = true;
     SimpleCommerce::registerGateway(CallbackTestGateway::class, []);
 
-    Order::make()->id('abc')->save();
+    Order::make()->id('abc')->paymentStatus(PaymentStatus::Paid)->save();
 
     withSession(['simple-commerce-cart' => 'abc'])
         ->get('/!/simple-commerce/gateways/callback_test/callback?_redirect='.urlencode(url('/order-complete')))
@@ -168,7 +168,7 @@ it('does not redirect to another host after a callback', function (bool $callbac
     CallbackTestGateway::$expectedCallbackResult = $callbackResult;
     SimpleCommerce::registerGateway(CallbackTestGateway::class, []);
 
-    Order::make()->id('abc')->save();
+    Order::make()->id('abc')->paymentStatus(PaymentStatus::Paid)->save();
 
     withSession(['simple-commerce-cart' => 'abc'])
         ->from('/checkout')
@@ -194,3 +194,25 @@ it('throws an exception when the provided gateway does not exist', function () {
 
     expect($order->fresh()->status())->toBe(OrderStatus::Cart);
 });
+
+it('does not place a cancelled order or confirm a payment before its webhook completes', function (OrderStatus $status, PaymentStatus $paymentStatus) {
+    CallbackTestGateway::$expectedCallbackResult = true;
+    SimpleCommerce::registerGateway(CallbackTestGateway::class, []);
+
+    $order = Order::make()->status($status)->paymentStatus($paymentStatus)->save();
+
+    withSession(['simple-commerce-cart' => $order->id()])
+        ->get('/!/simple-commerce/gateways/callback_test/callback?_error_redirect=/payment-failed')
+        ->assertRedirect('/payment-failed')
+        ->assertSessionHasErrors()
+        ->assertSessionMissing('simple-commerce.checkout.success');
+
+    expect($order->fresh()->status())->toBe($status);
+    expect($order->paymentStatus())->toBe($paymentStatus);
+
+    CallbackTestGateway::$expectedCallbackResult = null;
+})->with([
+    [OrderStatus::Cancelled, PaymentStatus::Paid],
+    [OrderStatus::Cancelled, PaymentStatus::Refunded],
+    [OrderStatus::Cart, PaymentStatus::Unpaid],
+]);

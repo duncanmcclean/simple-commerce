@@ -11,6 +11,7 @@ use DuncanMcClean\SimpleCommerce\Orders\OrderStatus;
 use DuncanMcClean\SimpleCommerce\Orders\PaymentStatus;
 use DuncanMcClean\SimpleCommerce\SimpleCommerce;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class GatewayCallbackController extends BaseActionController
 {
@@ -42,22 +43,33 @@ class GatewayCallbackController extends BaseActionController
             $callbackSuccess = $order->paymentStatus() === PaymentStatus::Paid;
         }
 
-        $order->fresh();
+        return Cache::lock("simple-commerce:order:{$order->id()}", 120)
+            ->block(15, function () use ($order, $request, $callbackSuccess) {
+                $order->fresh();
 
-        if (! $callbackSuccess) {
-            return $this->withErrors($request, "Order [{$order->get('title')}] has not been marked as paid yet.");
-        }
+                if ($order->status() === OrderStatus::Cancelled) {
+                    $this->forgetCart();
 
-        if ($order->status() !== OrderStatus::Placed) {
-            $order->status(OrderStatus::Placed)->save();
-        }
+                    return $this->withErrors($request, __('This order has been cancelled. Please contact the store about your payment.'));
+                }
 
-        $this->forgetCart();
+                if (! $callbackSuccess || $order->paymentStatus() !== PaymentStatus::Paid) {
+                    return $this->withErrors($request, "Order [{$order->get('title')}] has not been marked as paid yet.");
+                }
 
-        return $this->withSuccess($request, [
-            'success' => __('Checkout Complete!'),
-            'cart' => $this->filterCustomerInformation($order, $order->toAugmentedArray()),
-            'is_checkout_request' => true,
-        ]);
+                if ($order->status() === OrderStatus::Cart) {
+                    $order
+                        ->status(OrderStatus::Placed)
+                        ->save();
+                }
+
+                $this->forgetCart();
+
+                return $this->withSuccess($request, [
+                    'success' => __('Checkout Complete!'),
+                    'cart' => $this->filterCustomerInformation($order, $order->toAugmentedArray()),
+                    'is_checkout_request' => true,
+                ]);
+            });
     }
 }

@@ -1,14 +1,17 @@
 <?php
 
 use DuncanMcClean\SimpleCommerce\Events\OrderPaymentFailed;
+use DuncanMcClean\SimpleCommerce\Facades\Coupon;
 use DuncanMcClean\SimpleCommerce\Facades\Order;
 use DuncanMcClean\SimpleCommerce\Facades\Product;
 use DuncanMcClean\SimpleCommerce\Gateways\Builtin\MollieGateway;
+use DuncanMcClean\SimpleCommerce\Orders\OrderStatus;
 use DuncanMcClean\SimpleCommerce\Orders\PaymentStatus;
 use DuncanMcClean\SimpleCommerce\Tests\Helpers\Invader;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
@@ -179,26 +182,69 @@ test('cant hit webhook with paid payment when amount paid does not match order',
     'different currency' => [['value' => '500.00', 'currency' => 'EUR']],
 ]);
 
-function fakeMollieGateway(array $payment): MollieGateway
+test('refunds the paid transaction when the coupon is no longer available', function () {
+    $coupon = Coupon::make()
+        ->code('MOLLIE-LIMIT')
+        ->type('fixed')
+        ->value(200)
+        ->data(['redeemed' => 1, 'maximum_uses' => 1])
+        ->save();
+
+    $order = Order::make()
+        ->coupon($coupon->id())
+        ->couponTotal(200)
+        ->grandTotal(800)
+        ->save();
+
+    $gateway = fakeMollieGateway([
+        'id' => 'tr_original',
+        'amount' => ['value' => '8.00', 'currency' => 'GBP'],
+        'metadata' => ['order_id' => $order->id()],
+    ], ['resource' => 'refund', 'id' => 're_123', 'status' => 'refunded']);
+
+    $gateway->webhook(new Request([], ['id' => 'tr_original']));
+    $gateway->webhook(new Request([], ['id' => 'tr_original']));
+
+    expect($order->fresh()->status())->toBe(OrderStatus::Cancelled);
+    expect($order->paymentStatus())->toBe(PaymentStatus::Refunded);
+    expect($order->gatewayData()->refund()->get('id'))->toBe('re_123');
+    expect($gateway->refundRequests)->toHaveCount(1);
+    expect($gateway->refundRequests[0]['path'])->toBe('/v2/payments/tr_original/refunds');
+    expect($gateway->refundRequests[0]['data']['amount'])->toBe(['currency' => 'GBP', 'value' => '8.00']);
+});
+
+function fakeMollieGateway(array $payment, array $refund = []): MollieGateway
 {
     $payment = array_merge([
         'resource' => 'payment',
         'status' => 'paid',
     ], $payment);
 
-    return new class($payment) extends MollieGateway
+    return new class($payment, $refund) extends MollieGateway
     {
-        public function __construct(private array $payment)
+        public array $refundRequests = [];
+
+        public function __construct(private array $payment, private array $refund)
         {
             parent::__construct([], 'mollie');
         }
 
         protected function setupMollie()
         {
+            $handler = HandlerStack::create(new MockHandler([
+                new GuzzleResponse(200, [], json_encode($this->payment)),
+                new GuzzleResponse(201, [], json_encode($this->refund)),
+            ]));
+            $handler->push(Middleware::mapRequest(function ($request) {
+                if ($request->getMethod() === 'POST') {
+                    $this->refundRequests[] = ['path' => $request->getUri()->getPath(), 'data' => json_decode((string) $request->getBody(), true)];
+                }
+
+                return $request;
+            }));
+
             $this->mollie = new MollieApiClient(new GuzzleClient([
-                'handler' => HandlerStack::create(new MockHandler([
-                    new GuzzleResponse(200, [], json_encode($this->payment)),
-                ])),
+                'handler' => $handler,
             ]));
 
             $this->mollie->setApiKey('test_dHar4XY7LxsDOtmnkVtjNVWXLSlXsM');

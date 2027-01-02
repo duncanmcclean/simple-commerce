@@ -4,18 +4,25 @@ namespace DuncanMcClean\SimpleCommerce\Gateways;
 
 use DuncanMcClean\SimpleCommerce\Contracts\Order;
 use DuncanMcClean\SimpleCommerce\Events\PostCheckout;
+use DuncanMcClean\SimpleCommerce\Exceptions\CouponMaximumUsesReached;
 use DuncanMcClean\SimpleCommerce\Exceptions\GatewayHasNotImplementedMethod;
 use DuncanMcClean\SimpleCommerce\Orders\Checkout\CheckoutPipeline;
+use DuncanMcClean\SimpleCommerce\Orders\Checkout\RedeemCoupon;
 use DuncanMcClean\SimpleCommerce\Orders\OrderStatus;
 use DuncanMcClean\SimpleCommerce\Orders\PaymentStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Statamic\Extend\HasHandle;
+use Throwable;
 
 abstract class BaseGateway
 {
     use HasHandle;
+
+    private array $payments = [];
 
     public function __construct(
         protected array $config = [],
@@ -127,29 +134,115 @@ abstract class BaseGateway
      */
     public function markOrderAsPaid(Order $order, array $data = []): bool
     {
-        // We need to ensure that the gateway is available in the
-        // order when the OrderPaid event is dispatched.
-        $order->gatewayData(gateway: static::handle(), data: []);
-
-        if ($this->isOffsiteGateway()) {
-            $order = app(CheckoutPipeline::class)
-                ->send($order)
-                ->thenReturn();
-
-            $order->updateOrderStatus(OrderStatus::Placed);
-            $order->updatePaymentStatus(PaymentStatus::Paid, $data);
-
-            if ($order->coupon()) {
-                $order->coupon()->redeem();
-            }
-
-            event(new PostCheckout($order, request()));
-
-            return true;
+        if (! $order->resource()) {
+            $order->save();
         }
 
-        $order->updatePaymentStatus(PaymentStatus::Paid, $data);
+        $payment = $this->payments[$order->id()] ?? [];
+        $gatewayData = $order->gatewayData()?->data()?->all();
+
+        return Cache::lock("simple-commerce:order:{$order->id()}", 120)
+            ->block(15, function () use ($order, $data, $payment, $gatewayData) {
+                $order->fresh();
+
+                if ($order->paymentStatus() !== PaymentStatus::Unpaid) {
+                    return $order->paymentStatus() === PaymentStatus::Paid && $order->status() !== OrderStatus::Cancelled;
+                }
+
+                if ($payment && ! $this->updateOrderFromPayment($order, $payment)) {
+                    return false;
+                }
+
+                if (! $payment) {
+                    $order->gatewayData(data: $gatewayData);
+                }
+
+                $order->gatewayData(gateway: static::handle());
+                $order->save();
+
+                try {
+                    app(RedeemCoupon::class)->handle($order, fn ($order) => $order);
+                } catch (CouponMaximumUsesReached $e) {
+                    $this->cancelAndRefund($order, $e->getMessage());
+
+                    return false;
+                }
+
+                if ($this->isOffsiteGateway()) {
+                    $order = app(CheckoutPipeline::class)
+                        ->send($order)
+                        ->thenReturn();
+
+                    $order->updateOrderStatus(OrderStatus::Placed);
+                    $order->updatePaymentStatus(PaymentStatus::Paid, $data);
+
+                    event(new PostCheckout($order, request()));
+
+                    return true;
+                }
+
+                $order->updatePaymentStatus(PaymentStatus::Paid, $data);
+
+                return true;
+            });
+    }
+
+    protected function updateOrderFromPayment(Order $order, array $payment): bool
+    {
+        $order->gatewayData(data: $payment);
 
         return true;
+    }
+
+    protected function completePayment(Order $order, array $payment): bool
+    {
+        $orderId = $order->id();
+        $previousPayment = $this->payments[$orderId] ?? null;
+        $this->payments[$orderId] = $payment;
+
+        try {
+            return $this->markOrderAsPaid($order);
+        } finally {
+            if ($previousPayment === null) {
+                unset($this->payments[$orderId]);
+            } else {
+                $this->payments[$orderId] = $previousPayment;
+            }
+        }
+    }
+
+    private function cancelAndRefund(Order $order, string $reason): void
+    {
+        $order->gatewayData(refund: ['status' => 'unknown']);
+        $order
+            ->status(OrderStatus::Cancelled)
+            ->paymentStatus(PaymentStatus::Paid)
+            ->appendToStatusLog(PaymentStatus::Paid)
+            ->appendToStatusLog(OrderStatus::Cancelled, ['reason' => $reason.' '.__('Check the payment gateway to confirm the refund.')])
+            ->save();
+
+        try {
+            $refund = $this->refund($order) ?? [];
+            $order->gatewayData(refund: $refund);
+            $order->save();
+
+            if (in_array(strtolower($refund['status'] ?? ''), ['succeeded', 'completed', 'refunded'])) {
+                $order->refund($refund);
+
+                return;
+            }
+
+            $reason = __('The automatic refund has not been confirmed. Check the payment gateway before attempting another refund.');
+        } catch (Throwable $e) {
+            report($e);
+
+            $reason = __('The automatic refund could not be confirmed. Check the payment gateway before attempting another refund.');
+        }
+
+        $order
+            ->appendToStatusLog(OrderStatus::Cancelled, ['reason' => $reason])
+            ->save();
+
+        Log::warning($reason, ['order_id' => $order->id(), 'gateway' => static::handle()]);
     }
 }

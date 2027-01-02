@@ -8,6 +8,7 @@ use DuncanMcClean\SimpleCommerce\Exceptions\GatewayCallbackMethodDoesNotExist;
 use DuncanMcClean\SimpleCommerce\Exceptions\GatewayCheckoutFailed;
 use DuncanMcClean\SimpleCommerce\Exceptions\GatewayDoesNotExist;
 use DuncanMcClean\SimpleCommerce\Exceptions\GatewayNotProvided;
+use DuncanMcClean\SimpleCommerce\Exceptions\RefundFailed;
 use DuncanMcClean\SimpleCommerce\Facades\Order;
 use DuncanMcClean\SimpleCommerce\SimpleCommerce;
 use Illuminate\Http\Request;
@@ -79,8 +80,15 @@ class Manager implements Contract
     {
         $refund = $this->resolve()->refund($order);
 
-        $order->fresh()->refund($refund);
+        $order->fresh();
+        $order->gatewayData(refund: $refund);
         $order->save();
+
+        if (isset($refund['status']) && ! in_array(strtolower($refund['status']), ['succeeded', 'completed', 'refunded'])) {
+            throw new RefundFailed(__('The refund has not been confirmed. Check the payment gateway before attempting another refund.'));
+        }
+
+        $order->refund($refund);
 
         return $refund;
     }

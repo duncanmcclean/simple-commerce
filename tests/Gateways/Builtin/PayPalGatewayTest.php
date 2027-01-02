@@ -1,11 +1,16 @@
 <?php
 
+use DuncanMcClean\SimpleCommerce\Exceptions\RefundFailed;
+use DuncanMcClean\SimpleCommerce\Facades\Coupon;
 use DuncanMcClean\SimpleCommerce\Facades\Order;
 use DuncanMcClean\SimpleCommerce\Gateways\Builtin\PayPalGateway;
+use DuncanMcClean\SimpleCommerce\Gateways\Manager;
+use DuncanMcClean\SimpleCommerce\Orders\OrderStatus;
 use DuncanMcClean\SimpleCommerce\Orders\PaymentStatus;
 use DuncanMcClean\SimpleCommerce\Tests\Helpers\RefreshContent;
 use DuncanMcClean\SimpleCommerce\Tests\Helpers\SetupCollections;
 use Illuminate\Http\Request;
+use PayPalCheckoutSdk\Payments\CapturesRefundRequest;
 
 uses(SetupCollections::class);
 uses(RefreshContent::class);
@@ -95,25 +100,87 @@ function paypalCapture(string $orderId, string $amount, string $currency = 'GBP'
     ];
 }
 
-function fakePayPalGateway(array $capture): PayPalGateway
+test('refunds the captured payment when the coupon is no longer available', function () {
+    $coupon = Coupon::make()
+        ->code('PAYPAL-LIMIT')
+        ->type('fixed')
+        ->value(200)
+        ->data(['redeemed' => 1, 'maximum_uses' => 1])
+        ->save();
+
+    $order = Order::make()
+        ->coupon($coupon->id())
+        ->couponTotal(200)
+        ->grandTotal(800)
+        ->save();
+
+    $gateway = fakePayPalGateway(paypalCapture($order->id(), '8.00'), ['id' => 'REFUND_123', 'status' => 'COMPLETED']);
+
+    $gateway->webhook(paypalWebhookRequest('PAYPAL_ORDER_123', $order->id()));
+    $gateway->webhook(paypalWebhookRequest('PAYPAL_ORDER_123', $order->id()));
+
+    expect($order->fresh()->status())->toBe(OrderStatus::Cancelled);
+    expect($order->paymentStatus())->toBe(PaymentStatus::Refunded);
+    expect($order->gatewayData()->refund()->get('id'))->toBe('REFUND_123');
+    expect($gateway->refundedCaptureIds)->toBe(['CAPTURE_123']);
+    expect($coupon->fresh()->get('redeemed'))->toBe(1);
+});
+
+test('does not mark a pending refund as completed', function () {
+    $order = Order::make()
+        ->grandTotal(800)
+        ->paymentStatus(PaymentStatus::Paid)
+        ->save();
+
+    $capture = paypalCapture($order->id(), '8.00');
+    $order->gatewayData(gateway: 'paypal', data: $capture);
+    $order->save();
+
+    $gateway = fakePayPalGateway($capture, ['id' => 'REFUND_123', 'status' => 'PENDING']);
+    $manager = new class($gateway) extends Manager
+    {
+        public function __construct(private PayPalGateway $gateway) {}
+
+        public function resolve(): PayPalGateway
+        {
+            return $this->gateway;
+        }
+    };
+
+    expect(fn () => $manager->refund($order))
+        ->toThrow(RefundFailed::class);
+
+    expect($order->fresh()->paymentStatus())->toBe(PaymentStatus::Paid);
+    expect($order->gatewayData()->refund()->get('status'))->toBe('PENDING');
+});
+
+function fakePayPalGateway(array $capture, array $refund = []): PayPalGateway
 {
-    return new class($capture) extends PayPalGateway
+    return new class($capture, $refund) extends PayPalGateway
     {
         public array $capturedOrderIds = [];
 
-        public function __construct(private array $capture)
+        public array $refundedCaptureIds = [];
+
+        public function __construct(private array $capture, private array $refund)
         {
             parent::__construct([], 'paypal');
         }
 
         protected function setupPayPal()
         {
-            $this->paypalClient = new class($this->capture, $this->capturedOrderIds)
+            $this->paypalClient = new class($this->capture, $this->refund, $this->capturedOrderIds, $this->refundedCaptureIds)
             {
-                public function __construct(private array $capture, private array &$capturedOrderIds) {}
+                public function __construct(private array $capture, private array $refund, private array &$capturedOrderIds, private array &$refundedCaptureIds) {}
 
                 public function execute($request)
                 {
+                    if ($request instanceof CapturesRefundRequest) {
+                        $this->refundedCaptureIds[] = explode('/', $request->path)[4];
+
+                        return (object) ['result' => json_decode(json_encode($this->refund))];
+                    }
+
                     $this->capturedOrderIds[] = explode('/', $request->path)[4];
 
                     return (object) ['result' => json_decode(json_encode($this->capture))];

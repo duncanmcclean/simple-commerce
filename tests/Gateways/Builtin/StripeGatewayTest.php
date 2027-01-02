@@ -3,6 +3,7 @@
 use DuncanMcClean\SimpleCommerce\Contracts\Order as ContractsOrder;
 use DuncanMcClean\SimpleCommerce\Exceptions\GatewayCheckoutFailed;
 use DuncanMcClean\SimpleCommerce\Exceptions\GatewayHasNotImplementedMethod;
+use DuncanMcClean\SimpleCommerce\Facades\Coupon;
 use DuncanMcClean\SimpleCommerce\Facades\Customer;
 use DuncanMcClean\SimpleCommerce\Facades\Order;
 use DuncanMcClean\SimpleCommerce\Facades\Product;
@@ -436,6 +437,36 @@ test('can hit webhook with payment intent succeeded event', function () {
     ]);
 });
 
+test('uses custom payment completion overrides for checkout and webhooks', function (string $mode) {
+    $order = Order::make()
+        ->grandTotal(1234)
+        ->set('stripe', ['intent' => 'pi_123456789122345'])
+        ->save();
+
+    fakeStripeApi([
+        '/v1/events/evt_123' => paymentIntentSucceededEvent($order),
+        '/v1/payment_intents/pi_123456789122345' => stripePaymentIntent(),
+        '/v1/payment_methods/pm_123' => stripePaymentMethod(),
+    ]);
+
+    $gateway = new class(['secret' => 'sk_test_123', 'mode' => $mode]) extends StripeGateway
+    {
+        public function markOrderAsPaid(ContractsOrder $order, array $data = []): bool
+        {
+            return parent::markOrderAsPaid($order, array_merge($data, ['source' => 'custom-gateway']));
+        }
+    };
+
+    if ($mode === 'card_elements') {
+        $gateway->checkout(new Request(['payment_method' => 'pm_123']), $order);
+    } else {
+        $gateway->webhook(stripeWebhookRequest(json_encode(['id' => 'evt_123'])));
+    }
+
+    expect($order->fresh()->paymentStatus())->toBe(PaymentStatus::Paid);
+    expect($order->statusLog()->last()->data)->toBe(['source' => 'custom-gateway']);
+})->with(['card_elements', 'payment_elements']);
+
 test('cant hit webhook with payment intent succeeded event when amount paid does not match order', function (array $paymentIntent) {
     $order = Order::make()->grandTotal(50000);
     $order->save();
@@ -549,15 +580,52 @@ function stripeWebhookRequest(string $payload): Request
     return new Request([], [], [], [], [], [], $payload);
 }
 
-function fakeStripeApi(array $responses = []): void
+test('refunds the confirmed intent rather than a newer prepared intent', function () {
+    $requests = [];
+
+    $coupon = Coupon::make()
+        ->code('STRIPE-LIMIT')
+        ->type('fixed')
+        ->value(200)
+        ->data(['redeemed' => 1, 'maximum_uses' => 1])
+        ->save();
+
+    $order = Order::make()
+        ->coupon($coupon->id())
+        ->couponTotal(200)
+        ->grandTotal(800)
+        ->set('stripe', ['intent' => 'pi_newer'])
+        ->save();
+
+    fakeStripeApi([
+        '/v1/events/evt_123' => paymentIntentSucceededEvent($order),
+        '/v1/refunds' => ['id' => 're_123', 'object' => 'refund', 'status' => 'succeeded', 'amount' => 800, 'payment_intent' => 'pi_123456789122345'],
+    ], $requests);
+
+    $gateway = new StripeGateway(['secret' => 'sk_test_123']);
+    $gateway->webhook(stripeWebhookRequest(json_encode(['id' => 'evt_123'])));
+    $gateway->webhook(stripeWebhookRequest(json_encode(['id' => 'evt_123'])));
+
+    expect($order->fresh()->status())->toBe(OrderStatus::Cancelled);
+    expect($order->paymentStatus())->toBe(PaymentStatus::Refunded);
+    expect($order->gatewayData()->refund()->get('id'))->toBe('re_123');
+    $refunds = collect($requests)->where('path', '/v1/refunds')->values();
+    expect($refunds)->toHaveCount(1);
+    expect($refunds[0]['params']['payment_intent'])->toBe('pi_123456789122345');
+});
+
+function fakeStripeApi(array $responses = [], ?array &$requests = null): void
 {
-    ApiRequestor::setHttpClient(new class($responses) implements ClientInterface
+    $requests = [];
+
+    ApiRequestor::setHttpClient(new class($responses, $requests) implements ClientInterface
     {
-        public function __construct(private array $responses) {}
+        public function __construct(private array $responses, private array &$requests) {}
 
         public function request($method, $absUrl, $headers, $params, $hasFile)
         {
             $path = parse_url($absUrl, PHP_URL_PATH);
+            $this->requests[] = ['path' => $path, 'params' => $params, 'headers' => $headers];
 
             if (isset($this->responses[$path])) {
                 return [json_encode($this->responses[$path]), 200, []];
