@@ -24,7 +24,7 @@ class RunUpdateScripts extends Command
             ->filter(function (array $script) {
                 return $script['package'] === 'duncanmcclean/simple-commerce';
             })
-            ->each(function (array $script) {
+            ->each(function (array $script): void {
                 $updateScript = new $script['class']($script['package'], $this);
 
                 $updateScript->update();

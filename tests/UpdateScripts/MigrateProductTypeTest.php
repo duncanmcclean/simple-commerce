@@ -8,11 +8,11 @@ use Statamic\Testing\Concerns\PreventsSavingStacheItemsToDisk;
 
 uses(PreventsSavingStacheItemsToDisk::class);
 
-afterEach(function () {
+afterEach(function (): void {
     Blueprint::find('collections.products.test')?->delete();
 });
 
-it('updates product_type field for physical product', function () {
+it('updates product_type field for physical product', function (): void {
     $productEntry = Entry::make()
         ->collection('products')
         ->id('test')
@@ -27,7 +27,7 @@ it('updates product_type field for physical product', function () {
     expect($productEntry->get('product_type'))->toBe('physical');
 });
 
-it('updates product_type field for digital product', function () {
+it('updates product_type field for digital product', function (): void {
     $productEntry = Entry::make()
         ->collection('products')
         ->id('test')
@@ -42,7 +42,7 @@ it('updates product_type field for digital product', function () {
     expect($productEntry->get('product_type'))->toBe('digital');
 });
 
-it('updates product_type field for digital product with variants', function () {
+it('updates product_type field for digital product with variants', function (): void {
     $productEntry = Entry::make()
         ->collection('products')
         ->id('test')
@@ -67,7 +67,7 @@ it('updates product_type field for digital product with variants', function () {
     expect($productEntry->get('product_type'))->toBe('digital');
 });
 
-it('adds product type field and removes old digital product fields from product blueprints', function () {
+it('adds product type field and removes old digital product fields from product blueprints', function (): void {
     $collection = Collection::find('products');
 
     $blueprint = Blueprint::make('test')->setNamespace('collections.products')->setContents([
@@ -96,7 +96,7 @@ it('adds product type field and removes old digital product fields from product 
         ->not->toHaveKey('download_limit');
 });
 
-it('adds product type field and removes old digital product fields from variant options field from product blueprints', function () {
+it('adds product type field and removes old digital product fields from variant options field from product blueprints', function (): void {
     $collection = Collection::find('products');
 
     $blueprint = Blueprint::make('test')->setNamespace('collections/products')->setContents([

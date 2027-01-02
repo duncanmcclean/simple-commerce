@@ -14,7 +14,7 @@ use function Pest\Laravel\actingAs;
 
 uses(SetupCollections::class);
 
-it('can resend notifications for order statuses', function () {
+it('can resend notifications for order statuses', function (): void {
     Notification::fake();
 
     Config::set('simple-commerce.notifications', [
@@ -36,7 +36,7 @@ it('can resend notifications for order statuses', function () {
     Notification::assertSentTimes(CustomerOrderShipped::class, 1);
 });
 
-it('can resend notifications for payment statuses', function () {
+it('can resend notifications for payment statuses', function (): void {
     Notification::fake();
 
     Config::set('simple-commerce.notifications', [
@@ -58,7 +58,7 @@ it('can resend notifications for payment statuses', function () {
     Notification::assertSentTimes(CustomerOrderPaid::class, 1);
 });
 
-it('can resend notifications as a user who can edit orders', function () {
+it('can resend notifications as a user who can edit orders', function (): void {
     Notification::fake();
 
     Config::set('simple-commerce.notifications', [
@@ -82,7 +82,7 @@ it('can resend notifications as a user who can edit orders', function () {
     Notification::assertSentTimes(CustomerOrderShipped::class, 1);
 });
 
-it('cant resend notifications as a user who can only view orders', function () {
+it('cant resend notifications as a user who can only view orders', function (): void {
     Notification::fake();
 
     Config::set('simple-commerce.notifications', [

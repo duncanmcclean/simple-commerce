@@ -10,11 +10,11 @@ use Statamic\Facades\User;
 uses(RefreshDatabase::class);
 uses(UseDatabaseContentDrivers::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->action = new RefundAction;
 });
 
-test('can be run by users who can edit orders', function () {
+test('can be run by users who can edit orders', function (): void {
     Role::make('order-editor')->permissions(['access cp', 'view orders', 'edit orders'])->save();
 
     $user = tap(User::make()->assignRole('order-editor'))->save();
@@ -23,7 +23,7 @@ test('can be run by users who can edit orders', function () {
     expect($this->action->authorize($user, $order))->toBeTrue();
 });
 
-test('cant be run by users who can only view orders', function () {
+test('cant be run by users who can only view orders', function (): void {
     Role::make('order-viewer')->permissions(['access cp', 'view orders'])->save();
 
     $user = tap(User::make()->assignRole('order-viewer'))->save();

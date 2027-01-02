@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Pipeline;
 
 uses()->group('calculator');
 
-it('skips calculating coupon total if order has no coupon', function () {
+it('skips calculating coupon total if order has no coupon', function (): void {
     $product = Product::make()->price(5000)->save();
 
     $order = Order::make()->lineItems([
@@ -20,7 +20,7 @@ it('skips calculating coupon total if order has no coupon', function () {
     expect($order->couponTotal())->toBe(0);
 });
 
-it('skips calculating coupon total if coupon is not valid', function () {
+it('skips calculating coupon total if coupon is not valid', function (): void {
     $product = Product::make()->price(5000)->save();
 
     $coupon = Coupon::make()
@@ -45,7 +45,7 @@ it('skips calculating coupon total if coupon is not valid', function () {
     expect($order->couponTotal())->toBe(0);
 });
 
-it('calculates percentage coupon', function () {
+it('calculates percentage coupon', function (): void {
     $product = Product::make()->price(5000)->save();
 
     $coupon = Coupon::make()
@@ -69,7 +69,7 @@ it('calculates percentage coupon', function () {
 });
 
 // https://github.com/duncanmcclean/simple-commerce/issues/651
-it('calculates percentage coupon when value is a decimal number', function () {
+it('calculates percentage coupon when value is a decimal number', function (): void {
     $product = Product::make()->price(5000)->save();
 
     $coupon = Coupon::make()
@@ -93,7 +93,7 @@ it('calculates percentage coupon when value is a decimal number', function () {
 });
 
 // https://github.com/duncanmcclean/simple-commerce/issues/651
-it('calculates percentage coupon when product price has pence', function () {
+it('calculates percentage coupon when product price has pence', function (): void {
     $product = Product::make()->price(2499)->save();
 
     $coupon = Coupon::make()
@@ -116,7 +116,7 @@ it('calculates percentage coupon when product price has pence', function () {
     expect($order->couponTotal())->toBe(250);
 });
 
-it('calculates fixed coupon', function () {
+it('calculates fixed coupon', function (): void {
     $product = Product::make()->price(5000)->save();
 
     $coupon = Coupon::make()
@@ -140,7 +140,7 @@ it('calculates fixed coupon', function () {
 });
 
 // https://github.com/duncanmcclean/simple-commerce/issues/651
-it('calculates fixed coupon when value is a decimal number', function () {
+it('calculates fixed coupon when value is a decimal number', function (): void {
     $product = Product::make()->price(5000)->save();
 
     $coupon = Coupon::make()

@@ -9,7 +9,7 @@ use Statamic\Facades\Collection;
 uses(RefreshDatabase::class);
 uses(UseDatabaseContentDrivers::class);
 
-it('can get verification index', function () {
+it('can get verification index', function (): void {
     $licenseKey = LicenseKey::generate();
 
     Collection::make('orders')->save();

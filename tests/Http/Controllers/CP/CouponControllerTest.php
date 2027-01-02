@@ -4,18 +4,18 @@ use DuncanMcClean\SimpleCommerce\Facades\Coupon;
 use Statamic\Facades\Role;
 use Statamic\Facades\User;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Coupon::all()->each->delete();
 });
 
-test('can get index', function () {
+test('can get index', function (): void {
     $this
         ->actingAs(user())
         ->get('/cp/simple-commerce/coupons')
         ->assertOk();
 });
 
-test('can create coupon', function () {
+test('can create coupon', function (): void {
     $this
         ->actingAs(user())
         ->get('/cp/simple-commerce/coupons/create')
@@ -23,7 +23,7 @@ test('can create coupon', function () {
         ->assertSee('Create Coupon');
 });
 
-test('can store coupon', function () {
+test('can store coupon', function (): void {
     $this
         ->actingAs(user())
         ->post('/cp/simple-commerce/coupons', [
@@ -50,7 +50,7 @@ test('can store coupon', function () {
     expect(6500)->toBe($coupon->get('minimum_cart_value'));
 });
 
-test('can store coupon with expiry date', function () {
+test('can store coupon with expiry date', function (): void {
     $this
         ->actingAs(user())
         ->post('/cp/simple-commerce/coupons', [
@@ -75,7 +75,7 @@ test('can store coupon with expiry date', function () {
     expect($coupon->get('expires_at'))->toBe('2024-01-01 00:00');
 });
 
-test('cant store coupon where a coupon already exists with the provided code', function () {
+test('cant store coupon where a coupon already exists with the provided code', function (): void {
     Coupon::make()
         ->id('random-id')
         ->code('tuesday-subway')
@@ -104,7 +104,7 @@ test('cant store coupon where a coupon already exists with the provided code', f
         ->assertSessionHasErrors('code');
 });
 
-test('cant store coupon if type is percentage and value is greater than 100', function () {
+test('cant store coupon if type is percentage and value is greater than 100', function (): void {
     $this
         ->actingAs(user())
         ->post('/cp/simple-commerce/coupons', [
@@ -119,7 +119,7 @@ test('cant store coupon if type is percentage and value is greater than 100', fu
         ->assertSessionHasErrors();
 });
 
-test('can edit coupon', function () {
+test('can edit coupon', function (): void {
     $coupon = Coupon::make()
         ->id('random-id')
         ->code('fifty-friday')
@@ -141,7 +141,7 @@ test('can edit coupon', function () {
         ->assertSee('Fifty Friday');
 });
 
-test('can update coupon', function () {
+test('can update coupon', function (): void {
     $coupon = Coupon::make()
         ->id('random-id')
         ->code('fifty-friday')
@@ -179,7 +179,7 @@ test('can update coupon', function () {
     expect(7600)->toBe($coupon->get('minimum_cart_value'));
 });
 
-test('can update coupon with expiry date', function () {
+test('can update coupon with expiry date', function (): void {
     $coupon = Coupon::make()
         ->id('random-id')
         ->code('fifty-friday')
@@ -215,7 +215,7 @@ test('can update coupon with expiry date', function () {
     expect($coupon->get('expires_at'))->toBe('2024-01-01 00:00');
 });
 
-test('cant update coupon if type is percentage and value is greater than 100', function () {
+test('cant update coupon if type is percentage and value is greater than 100', function (): void {
     $coupon = Coupon::make()
         ->id('random-id')
         ->code('fifty-friday')
@@ -250,7 +250,7 @@ test('cant update coupon if type is percentage and value is greater than 100', f
     expect('Fifty Friday')->toBe($coupon->get('description'));
 });
 
-test('cant access coupons without permission', function (string $method, string $uri, string $permission) {
+test('cant access coupons without permission', function (string $method, string $uri, string $permission): void {
     $permissions = collect(['view coupons', 'edit coupons', 'create coupons', 'delete coupons'])
         ->reject($permission)
         ->prepend('access cp')

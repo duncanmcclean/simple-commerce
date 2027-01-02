@@ -71,7 +71,7 @@ class MigrateOrdersToDatabase extends Command
                     return false;
                 }
             })
-            ->each(function (Entry $entry) {
+            ->each(function (Entry $entry): void {
                 $data = $entry->data()->except(['email', 'orders']);
                 $data['entry_id'] = $entry->id();
 
@@ -97,7 +97,7 @@ class MigrateOrdersToDatabase extends Command
                     return false;
                 }
             })
-            ->each(function (AuthUser $user) {
+            ->each(function (AuthUser $user): void {
                 $data = $user->data()->except(['email', 'orders']);
                 $data['user_id'] = $user->id();
 
@@ -123,7 +123,7 @@ class MigrateOrdersToDatabase extends Command
                     ->where('data->entry_id', $entry->id())
                     ->exists();
             })
-            ->each(function (Entry $entry) {
+            ->each(function (Entry $entry): void {
                 $data = $entry->data()->except([
                     'items', 'order_status', 'payment_status', 'grand_total', 'items_total', 'shipping_total', 'coupon_total', 'customer', 'coupon', 'gateway',
                 ]);

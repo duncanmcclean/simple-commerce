@@ -14,7 +14,7 @@ use Statamic\Facades\Site;
 /**
  * Inline with the fix suggested here: https://github.com/duncanmcclean/simple-commerce/pull/438#issuecomment-888498198
  */
-test('can calculate line item tax when not included in price', function () {
+test('can calculate line item tax when not included in price', function (): void {
     Config::set('simple-commerce.tax_engine_config.rate', 20);
     Config::set('simple-commerce.tax_engine_config.included_in_prices', false);
 
@@ -40,7 +40,7 @@ test('can calculate line item tax when not included in price', function () {
     expect(20)->toBe($taxCalculation->rate());
 });
 
-test('can calculate line item tax when included in price', function () {
+test('can calculate line item tax when included in price', function (): void {
     Config::set('simple-commerce.tax_engine_config.rate', 20);
     Config::set('simple-commerce.tax_engine_config.included_in_prices', true);
 
@@ -66,7 +66,7 @@ test('can calculate line item tax when included in price', function () {
     expect(20)->toBe($taxCalculation->rate());
 });
 
-test('can calculate line item tax when tax rate is decimal number', function () {
+test('can calculate line item tax when tax rate is decimal number', function (): void {
     Config::set('simple-commerce.tax_engine_config.rate', 10.5);
 
     Collection::make('products')->save();
@@ -94,7 +94,7 @@ test('can calculate line item tax when tax rate is decimal number', function () 
     expect(10.5)->toBe($taxCalculation->rate());
 });
 
-test('can calculate line item tax when it is nothing', function () {
+test('can calculate line item tax when it is nothing', function (): void {
     Config::set('simple-commerce.tax_engine_config.rate', 0);
 
     $product = Product::make()->price(1000);
@@ -120,7 +120,7 @@ test('can calculate line item tax when it is nothing', function () {
 });
 
 // https://github.com/duncanmcclean/simple-commerce/pull/430
-test('ensure round value tax is calculated correctly', function () {
+test('ensure round value tax is calculated correctly', function (): void {
     Config::set('simple-commerce.tax_engine_config.rate', 20);
     Config::set('simple-commerce.tax_engine_config.included_in_prices', true);
 
@@ -146,7 +146,7 @@ test('ensure round value tax is calculated correctly', function () {
     expect(20)->toBe($taxCalculation->rate());
 });
 
-test('can calculate shipping tax when included in price', function () {
+test('can calculate shipping tax when included in price', function (): void {
     Config::set('simple-commerce.tax_engine_config.rate', 20);
     Config::set('simple-commerce.tax_engine_config.included_in_prices', true);
     Config::set('simple-commerce.tax_engine_config.shipping_taxes', true);
@@ -169,7 +169,7 @@ test('can calculate shipping tax when included in price', function () {
     expect(20)->toBe($taxCalculation->rate());
 });
 
-test('can calculate shipping tax when is not included in price', function () {
+test('can calculate shipping tax when is not included in price', function (): void {
     Config::set('simple-commerce.tax_engine_config.rate', 20);
     Config::set('simple-commerce.tax_engine_config.included_in_prices', false);
     Config::set('simple-commerce.tax_engine_config.shipping_taxes', true);

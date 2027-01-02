@@ -15,7 +15,7 @@ class CreateStatusLogTable extends Migration
      */
     public function up()
     {
-        Schema::create('status_log', function (Blueprint $table) {
+        Schema::create('status_log', function (Blueprint $table): void {
             $table->id();
             $table->string('order_id')->index();
             $table->string('status')->index();
@@ -23,8 +23,8 @@ class CreateStatusLogTable extends Migration
             $table->json('data')->nullable();
         });
 
-        OrderModel::query()->chunkById(100, function ($orders) {
-            $orders->each(function (OrderModel $order) {
+        OrderModel::query()->chunkById(100, function ($orders): void {
+            $orders->each(function (OrderModel $order): void {
                 $statusLog = Arr::get($order->data, 'status_log', []);
 
                 foreach ($statusLog as $statusLogEvent) {

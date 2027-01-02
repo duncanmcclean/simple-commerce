@@ -12,7 +12,7 @@ use Statamic\Facades\User;
 
 use function Pest\Laravel\actingAs;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->setupCollections();
 
     $this->action = new UpdateOrderStatus;
@@ -21,7 +21,7 @@ beforeEach(function () {
     actingAs($user);
 });
 
-test('is not visible to products', function () {
+test('is not visible to products', function (): void {
     $product = Product::make()
         ->price(1200)
         ->data([
@@ -35,7 +35,7 @@ test('is not visible to products', function () {
     expect($action)->toBeFalse();
 });
 
-test('can be run by users who can edit orders', function () {
+test('can be run by users who can edit orders', function (): void {
     Role::make('order-editor')->permissions(['access cp', 'view orders entries', 'edit orders entries'])->save();
 
     $user = tap(User::make()->assignRole('order-editor'))->save();
@@ -44,7 +44,7 @@ test('can be run by users who can edit orders', function () {
     expect($this->action->authorize($user, $order))->toBeTrue();
 });
 
-test('cant be run by users who can only view orders', function () {
+test('cant be run by users who can only view orders', function (): void {
     Role::make('order-viewer')->permissions(['access cp', 'view orders entries'])->save();
 
     $user = tap(User::make()->assignRole('order-viewer'))->save();
@@ -53,7 +53,7 @@ test('cant be run by users who can only view orders', function () {
     expect($this->action->authorize($user, $order))->toBeFalse();
 });
 
-test('order can have its status updated', function () {
+test('order can have its status updated', function (): void {
     TestTime::freeze();
 
     $now = Carbon::now()->timestamp;
@@ -81,7 +81,7 @@ test('order can have its status updated', function () {
     ]);
 });
 
-test('order can have its status updated with reason', function () {
+test('order can have its status updated with reason', function (): void {
     TestTime::freeze();
 
     $now = Carbon::now()->timestamp;

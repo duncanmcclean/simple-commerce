@@ -39,12 +39,12 @@ class EloquentQueryBuilder extends QueryEloquentQueryBuilder
             $status = Str::after($column, 'status_log->');
 
             $this->builder
-                ->joinSub(function ($query) use ($status) {
+                ->joinSub(function ($query) use ($status): void {
                     $query
                         ->select('order_id', 'timestamp', 'status')
                         ->from('status_log')
                         ->where('status', $status);
-                }, 'latest_status_log', function ($join) {
+                }, 'latest_status_log', function ($join): void {
                     $join->on('orders.id', '=', 'latest_status_log.order_id');
                 })
                 ->orderBy('latest_status_log.timestamp', $direction);

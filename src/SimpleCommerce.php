@@ -83,7 +83,7 @@ class SimpleCommerce
 
     public static function bootTaxEngine()
     {
-        return Statamic::booted(function () {
+        return Statamic::booted(function (): void {
             static::$taxEngine = config('simple-commerce.tax_engine');
         });
     }

@@ -5,11 +5,11 @@ use DuncanMcClean\SimpleCommerce\Currencies;
 use DuncanMcClean\SimpleCommerce\Regions;
 use DuncanMcClean\SimpleCommerce\Tests\Tags\Helpers\SimpleCommerceTag;
 
-beforeEach(function () {
+beforeEach(function (): void {
     SimpleCommerceTag::register();
 });
 
-test('can get countries', function () {
+test('can get countries', function (): void {
     $usage = (string) tag('{{ sc:countries }}{{ name }},{{ /sc:countries }}');
 
     foreach (Countries::toArray() as $country) {
@@ -17,7 +17,7 @@ test('can get countries', function () {
     }
 });
 
-test('can get countries with only parameter', function () {
+test('can get countries with only parameter', function (): void {
     $usage = (string) tag('{{ sc:countries only="GB|Ireland" }}{{ name }},{{ /sc:countries }}');
 
     expect($usage)->toContain('United Kingdom');
@@ -26,7 +26,7 @@ test('can get countries with only parameter', function () {
     $this->assertStringNotContainsString('United States', $usage);
 });
 
-test('can get countries with exclude parameter', function () {
+test('can get countries with exclude parameter', function (): void {
     $usage = (string) tag('{{ sc:countries exclude="United Kingdom|Ireland" }}{{ name }},{{ /sc:countries }}');
 
     $this->assertStringNotContainsString('United Kingdom', $usage);
@@ -35,7 +35,7 @@ test('can get countries with exclude parameter', function () {
     expect($usage)->toContain('United States');
 });
 
-test('can get countries with common parameter', function () {
+test('can get countries with common parameter', function (): void {
     $usage = (string) tag('{{ sc:countries common="IE" }}{{ name }},{{ /sc:countries }}');
 
     expect($usage)->toContain('Ireland,-,');
@@ -44,13 +44,13 @@ test('can get countries with common parameter', function () {
     expect($usage)->toContain('United States');
 });
 
-test('can get countries with regions inside', function () {
+test('can get countries with regions inside', function (): void {
     $usage = (string) tag('{{ sc:countries }}{{ name }}|{{ regions limit="1" }}{{ name }}{{ /regions }},{{ /sc:countries }}');
 
     expect($usage)->toContain('Austria|Burgenland');
 });
 
-test('can get currencies', function () {
+test('can get currencies', function (): void {
     $usage = (string) tag('{{ sc:currencies }}{{ name }},{{ /sc:currencies }}');
 
     foreach (Currencies::toArray() as $currency) {
@@ -58,7 +58,7 @@ test('can get currencies', function () {
     }
 });
 
-test('can get regions', function () {
+test('can get regions', function (): void {
     $usage = (string) tag('{{ sc:regions }}{{ name }} ({{ country:iso }}),{{ /sc:regions }}');
 
     foreach (Regions::toArray() as $region) {
@@ -67,7 +67,7 @@ test('can get regions', function () {
     }
 });
 
-test('can get regions scoped by country', function () {
+test('can get regions scoped by country', function (): void {
     $usage = (string) tag('{{ sc:regions country="GB" }}{{ name }} ({{ country:iso }}),{{ /sc:regions }}');
 
     foreach (Regions::where('country_iso', 'GB')->toArray() as $region) {
@@ -78,19 +78,19 @@ test('can get regions scoped by country', function () {
     $this->assertStringNotContainsString('Westmeath (IE)', $usage);
 });
 
-test('can get sub tag index', function () {
+test('can get sub tag index', function (): void {
     $usage = (string) tag('{{ sc:test }}');
 
     expect((string) $usage)->toBe('This is the index method.');
 });
 
-test('can get sub tag method', function () {
+test('can get sub tag method', function (): void {
     $usage = (string) tag('{{ sc:test:cheese }}');
 
     expect((string) $usage)->toBe('This is the cheese method.');
 });
 
-test('can get sub tag wildcard', function () {
+test('can get sub tag wildcard', function (): void {
     $usage = (string) tag('{{ sc:test:something }}');
 
     expect((string) $usage)->toBe('This is the wildcard method.');

@@ -21,7 +21,7 @@ use Statamic\Statamic;
 
 uses(SetupCollections::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->setupCollections();
 
     Collection::find('orders')->queryEntries()->get()->each->delete();
@@ -31,14 +31,14 @@ beforeEach(function () {
         ->setContext([]);
 });
 
-test('can get index', function () {
+test('can get index', function (): void {
     fakeCart();
 
     expect((string) tag('{{ sc:cart }}{{ note }}{{ /sc:cart }}'))->toBe('Special note.');
     expect((string) tag('{{ sc:cart }}{{ if {is_paid} }}true{{ else }}false{{ /if }}{{ /sc:cart }}'))->toBe('false');
 });
 
-test('customer information in storefront tags requires authenticated ownership', function (string $template, bool $showsName, ?string $email) {
+test('customer information in storefront tags requires authenticated ownership', function (string $template, bool $showsName, ?string $email): void {
     $customer = Customer::make()->email('private@example.com')->data(['name' => 'Private Customer'])->save();
     $cart = Order::make()->customer($customer->id())->set('shipping_name', 'Order Recipient')->save();
 
@@ -75,17 +75,17 @@ test('customer information in storefront tags requires authenticated ownership',
     'different user' => 'other@example.com',
 ]);
 
-test('user has a cart if cart does not exist', function () {
+test('user has a cart if cart does not exist', function (): void {
     expect((string) tag('{{ if sc:cart:has }}Has cart{{ else }}No cart{{ /if }}'))->toBe('No cart');
 });
 
-test('user has a cart if cart exists', function () {
+test('user has a cart if cart exists', function (): void {
     fakeCart();
 
     expect((string) tag('{{ if {sc:cart:has} }}Has cart{{ else }}No cart{{ /if }}'))->toBe('Has cart');
 });
 
-test('can get line items', function () {
+test('can get line items', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -110,7 +110,7 @@ test('can get line items', function () {
     expect((string) tag('{{ sc:cart:items }}{{ quantity }}{{ /sc:cart:items }}'))->toContain('5');
 });
 
-test('can get line items count', function () {
+test('can get line items count', function (): void {
     $productOne = Product::make()
         ->price(1000)
         ->data([
@@ -149,7 +149,7 @@ test('can get line items count', function () {
     expect((string) tag('{{ sc:cart:count }}'))->toBe('2');
 });
 
-test('can get line items quantity total', function () {
+test('can get line items quantity total', function (): void {
     $productOne = Product::make()
         ->price(1000)
         ->data([
@@ -188,7 +188,7 @@ test('can get line items quantity total', function () {
     expect((string) tag('{{ sc:cart:quantityTotal }}'))->toBe('11');
 });
 
-test('can get cart total', function () {
+test('can get cart total', function (): void {
     $cart = Order::make()->grandTotal(2550);
     $cart->save();
 
@@ -197,7 +197,7 @@ test('can get cart total', function () {
     expect((string) tag('{{ sc:cart:total }}'))->toBe('£25.50');
 });
 
-test('can get cart free status if order is free', function () {
+test('can get cart free status if order is free', function (): void {
     $cart = Order::make()->grandTotal(0);
     $cart->save();
 
@@ -206,7 +206,7 @@ test('can get cart free status if order is free', function () {
     expect((string) tag('{{ if {sc:cart:free} }}Yes{{ else }}No{{ /if }}'))->toBe('Yes');
 });
 
-test('can get cart free status if order is paid', function () {
+test('can get cart free status if order is paid', function (): void {
     $cart = Order::make()->grandTotal(2550);
     $cart->save();
 
@@ -215,7 +215,7 @@ test('can get cart free status if order is paid', function () {
     expect((string) tag('{{ if {sc:cart:free} }}Yes{{ else }}No{{ /if }}'))->toBe('No');
 });
 
-test('can get cart grand total', function () {
+test('can get cart grand total', function (): void {
     $cart = Order::make()->grandTotal(2550);
     $cart->save();
 
@@ -224,7 +224,7 @@ test('can get cart grand total', function () {
     expect((string) tag('{{ sc:cart:grandTotal }}'))->toBe('£25.50');
 });
 
-test('can get line items total', function () {
+test('can get line items total', function (): void {
     $cart = Order::make()->itemsTotal(2550);
     $cart->save();
 
@@ -233,7 +233,7 @@ test('can get line items total', function () {
     expect((string) tag('{{ sc:cart:itemsTotal }}'))->toBe('£25.50');
 });
 
-test('can get line items total with cart tax total, when tax is included in the price', function () {
+test('can get line items total with cart tax total, when tax is included in the price', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -267,7 +267,7 @@ test('can get line items total with cart tax total, when tax is included in the 
     expect((string) tag('{{ sc:cart:itemsTotalWithTax }}'))->toBe('£10.00');
 });
 
-test('can get line items total with cart tax total, when tax is not included in the price', function () {
+test('can get line items total with cart tax total, when tax is not included in the price', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -301,7 +301,7 @@ test('can get line items total with cart tax total, when tax is not included in 
     expect((string) tag('{{ sc:cart:itemsTotalWithTax }}'))->toBe('£12.00');
 });
 
-test('can get cart shipping total', function () {
+test('can get cart shipping total', function (): void {
     $cart = Order::make()->shippingTotal(2550);
     $cart->save();
 
@@ -310,7 +310,7 @@ test('can get cart shipping total', function () {
     expect((string) tag('{{ sc:cart:shippingTotal }}'))->toBe('£25.50');
 });
 
-test('can get cart shipping total with tax when tax is included in the price', function () {
+test('can get cart shipping total with tax when tax is included in the price', function (): void {
     $cart = Order::make()->shippingTotal(826)->merge([
         'shipping_tax' => [
             'amount' => 174,
@@ -325,7 +325,7 @@ test('can get cart shipping total with tax when tax is included in the price', f
     expect((string) tag('{{ sc:cart:shippingTotalWithTax }}'))->toBe('£10.00');
 });
 
-test('can get cart shipping total with tax when tax is not included in the price', function () {
+test('can get cart shipping total with tax when tax is not included in the price', function (): void {
     $cart = Order::make()->shippingTotal(2000)->merge([
         'shipping_tax' => [
             'amount' => 400,
@@ -340,7 +340,7 @@ test('can get cart shipping total with tax when tax is not included in the price
     expect((string) tag('{{ sc:cart:shippingTotalWithTax }}'))->toBe('£24.00');
 });
 
-test('can get cart tax total', function () {
+test('can get cart tax total', function (): void {
     $cart = Order::make()->taxTotal(2550);
     $cart->save();
 
@@ -352,7 +352,7 @@ test('can get cart tax total', function () {
 /**
  * https://github.com/duncanmcclean/simple-commerce/pull/759
  */
-test('can get cart tax total split', function () {
+test('can get cart tax total split', function (): void {
     Config::set('simple-commerce.tax_engine', StandardTaxEngine::class);
 
     Config::set('simple-commerce.tax_engine_config', [
@@ -482,7 +482,7 @@ test('can get cart tax total split', function () {
     expect($renderedTag)->toContain($taxRateReduced->rate().':'.$taxReducedFormatted);
 });
 
-test('can get cart coupon total', function () {
+test('can get cart coupon total', function (): void {
     $cart = Order::make()->couponTotal(2550);
     $cart->save();
 
@@ -491,7 +491,7 @@ test('can get cart coupon total', function () {
     expect((string) tag('{{ sc:cart:couponTotal }}'))->toBe('£25.50');
 });
 
-test('can output add item form', function () {
+test('can output add item form', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -516,7 +516,7 @@ test('can output add item form', function () {
     expect($usage)->toContain('method="POST" action="http://localhost/!/simple-commerce/cart-items"');
 });
 
-test('can fetch add item form data', function () {
+test('can fetch add item form data', function (): void {
     $form = Statamic::tag('sc:cart:addItem')->fetch();
 
     expect($form['params_html'])->toContain('<input type="hidden" name="_token"');
@@ -530,7 +530,7 @@ test('can fetch add item form data', function () {
 /**
  * https://github.com/duncanmcclean/simple-commerce/issues/756
  */
-test('can output add item form and ensure external redirect urls are correct', function () {
+test('can output add item form and ensure external redirect urls are correct', function (): void {
     Config::set('simple-commerce.disable_form_parameter_validation', true);
 
     $product = Product::make()
@@ -562,7 +562,7 @@ test('can output add item form and ensure external redirect urls are correct', f
     expect($usage)->toContain('method="POST" action="http://localhost/!/simple-commerce/cart-items"');
 });
 
-test('can output update item form', function () {
+test('can output update item form', function (): void {
     $this->tag->setParameters([
         'item' => 'absolute-load-of-jiberish',
     ]);
@@ -580,7 +580,7 @@ test('can output update item form', function () {
     expect($usage)->toContain('method="POST" action="http://localhost/!/simple-commerce/cart-items/absolute-load-of-jiberish"');
 });
 
-test('can output update item form with product parameter', function () {
+test('can output update item form with product parameter', function (): void {
     $cart = fakeCart();
 
     $product = Product::make()
@@ -619,7 +619,7 @@ test('can output update item form with product parameter', function () {
     expect($usage)->toContain('Product: '.$product->id);
 });
 
-test('can fetch update item form data', function () {
+test('can fetch update item form data', function (): void {
     $cart = fakeCart();
 
     $product = Product::make()
@@ -653,7 +653,7 @@ test('can fetch update item form data', function () {
 /**
  * https://github.com/duncanmcclean/simple-commerce/pull/792#issuecomment-1413598741
  */
-test('can output update item form and ensure the the item parameter isnt being returned as an attribute on the form tag', function () {
+test('can output update item form and ensure the the item parameter isnt being returned as an attribute on the form tag', function (): void {
     $this->tag->setParameters([
         'item' => 'absolute-load-of-jiberish',
     ]);
@@ -673,7 +673,7 @@ test('can output update item form and ensure the the item parameter isnt being r
     $this->assertStringNotContainsString('item="absolute-load-of-jiberish"', $usage);
 });
 
-test('can output remove item form', function () {
+test('can output remove item form', function (): void {
     $this->tag->setParameters([
         'item' => 'smelly-cat',
     ]);
@@ -693,7 +693,7 @@ test('can output remove item form', function () {
 /**
  * https://github.com/duncanmcclean/simple-commerce/pull/792#issuecomment-1413598741
  */
-test('can output remove item form and ensure the item parameter isnt being returned as an attribute on the form tag', function () {
+test('can output remove item form and ensure the item parameter isnt being returned as an attribute on the form tag', function (): void {
     $this->tag->setParameters([
         'item' => 'smelly-cat',
     ]);
@@ -712,7 +712,7 @@ test('can output remove item form and ensure the item parameter isnt being retur
     $this->assertStringNotContainsString('item="smelly-cat"', $usage);
 });
 
-test('can fetch remove item form data', function () {
+test('can fetch remove item form data', function (): void {
     $form = Statamic::tag('sc:cart:removeItem')->params([
         'item' => 'smelly-cat',
     ])->fetch();
@@ -727,7 +727,7 @@ test('can fetch remove item form data', function () {
     expect('POST')->toEqual($form['attrs']['method']);
 });
 
-test('can output remove item form with product parameter', function () {
+test('can output remove item form with product parameter', function (): void {
     $cart = fakeCart();
 
     $product = Product::make()
@@ -765,7 +765,7 @@ test('can output remove item form with product parameter', function () {
     expect($usage)->toContain('Product: '.$product->id);
 });
 
-test('can output cart update form', function () {
+test('can output cart update form', function (): void {
     $cart = Order::make()->merge([]);
 
     $cart->save();
@@ -789,7 +789,7 @@ test('can output cart update form', function () {
     expect($usage)->toContain('method="POST" action="http://localhost/!/simple-commerce/cart"');
 });
 
-test('can fetch cart update form data', function () {
+test('can fetch cart update form data', function (): void {
     $form = Statamic::tag('sc:cart:update')->fetch();
 
     expect($form['params_html'])->toContain('<input type="hidden" name="_token"');
@@ -800,7 +800,7 @@ test('can fetch cart update form data', function () {
     expect('POST')->toEqual($form['attrs']['method']);
 });
 
-test('can output cart empty form', function () {
+test('can output cart empty form', function (): void {
     $this->tag->setParameters([]);
 
     $this->tag->setContent('
@@ -815,7 +815,7 @@ test('can output cart empty form', function () {
     expect($usage)->toContain('method="POST" action="http://localhost/!/simple-commerce/cart"');
 });
 
-test('can fetch cart empty form data', function () {
+test('can fetch cart empty form data', function (): void {
     $form = Statamic::tag('sc:cart:empty')->fetch();
 
     expect($form['params_html'])->toContain('<input type="hidden" name="_token"');
@@ -828,7 +828,7 @@ test('can fetch cart empty form data', function () {
     expect('POST')->toEqual($form['attrs']['method']);
 });
 
-test('can output if product already exists in cart', function () {
+test('can output if product already exists in cart', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -859,7 +859,7 @@ test('can output if product already exists in cart', function () {
     expect($usage)->toBeTrue();
 });
 
-test('can output if product and variant already exists in cart', function () {
+test('can output if product and variant already exists in cart', function (): void {
     $product = Product::make()
         ->data([
             'title' => 'Dog Food',
@@ -914,7 +914,7 @@ test('can output if product and variant already exists in cart', function () {
     expect($usage)->toBeTrue();
 });
 
-test('can output if product does not already exists in cart', function () {
+test('can output if product does not already exists in cart', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -937,7 +937,7 @@ test('can output if product does not already exists in cart', function () {
     expect($usage)->toBeFalse();
 });
 
-test('cant output if product does not already exist in cart because there is no cart', function () {
+test('cant output if product does not already exist in cart because there is no cart', function (): void {
     $product = Product::make()
         ->price(1000)
         ->data([
@@ -970,7 +970,7 @@ test('cant output if product does not already exist in cart because there is no 
     expect($usage)->toBeFalse();
 });
 
-test('can get data from cart', function () {
+test('can get data from cart', function (): void {
     $cart = Order::make()->merge([
         'title' => '#0001',
         'note' => 'Deliver by front door.',
@@ -990,7 +990,7 @@ test('can get data from cart', function () {
 /**
  * https://github.com/duncanmcclean/simple-commerce/pull/650
  */
-test('can get data from cart when method should be converted to studly case', function () {
+test('can get data from cart when method should be converted to studly case', function (): void {
     $cart = Order::make()->merge([
         'title' => '#0001',
         'note' => 'Deliver by front door.',
@@ -1007,7 +1007,7 @@ test('can get data from cart when method should be converted to studly case', fu
     expect(1590)->toBe($usage instanceof Value ? $usage->value() : $usage);
 });
 
-test('cant get data from cart if there is no cart', function () {
+test('cant get data from cart if there is no cart', function (): void {
     $this->session(['simple-commerce-cart' => null]);
     $this->tag->setParameters([]);
 

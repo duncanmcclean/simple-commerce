@@ -11,7 +11,7 @@ class TidyTemporaryGatewayData
     {
         $order = $event->order;
 
-        collect(SimpleCommerce::gateways())->pluck('handle')->each(function ($gatewayHandle) use (&$order) {
+        collect(SimpleCommerce::gateways())->pluck('handle')->each(function ($gatewayHandle) use (&$order): void {
             $order->set($gatewayHandle, null);
         });
 

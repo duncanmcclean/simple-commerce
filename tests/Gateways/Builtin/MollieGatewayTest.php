@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
 use Mollie\Api\MollieApiClient;
 use Statamic\Facades\Collection;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $config = [
         'key' => env('MOLLIE_KEY'),
         'profile' => env('MOLLIE_PROFILE'),
@@ -31,14 +31,14 @@ beforeEach(function () {
     Collection::make('orders')->title('Order')->save();
 });
 
-test('has a name', function () {
+test('has a name', function (): void {
     $name = $this->gateway->name();
 
     expect($name)->toBeString();
     expect($name)->toBe('Mollie');
 });
 
-test('can prepare', function () {
+test('can prepare', function (): void {
     $product = Product::make()
         ->price(5500)
         ->data(['title' => 'Concert Ticket']);
@@ -74,7 +74,7 @@ test('can prepare', function () {
     expect($molliePayment->redirectUrl)->toContain('/!/simple-commerce/gateways/mollie/callback?_order_id='.$order->id());
 })->skip('Mollie test account is not activated.');
 
-test('can refund charge', function () {
+test('can refund charge', function (): void {
     $this->markTestIncomplete('Need to figure out how we can fake a REAL payment, so we can then go onto refund it.');
 
     $order = Order::make();
@@ -85,7 +85,7 @@ test('can refund charge', function () {
     expect($refund)->toBeArray();
 })->skip(! env('MOLLIE_KEY'));
 
-test('can hit webhook', function () {
+test('can hit webhook', function (): void {
     (new Invader($this->gateway))->setupMollie();
 
     $molliePayment = (new Invader($this->gateway))->mollie->payments->create([
@@ -110,7 +110,7 @@ test('can hit webhook', function () {
     expect(null)->toBe($webhook);
 })->skip('Mollie test account is not activated.');
 
-test('can hit webhook with paid payment', function () {
+test('can hit webhook with paid payment', function (): void {
     $order = Order::make()->grandTotal(1234)->merge([
         'mollie' => ['id' => $molliePaymentId = 'tr_'.Str::random()],
     ]);
@@ -124,7 +124,7 @@ test('can hit webhook with paid payment', function () {
     expect(PaymentStatus::Paid)->toBe($order->fresh()->paymentStatus());
 });
 
-test('can hit webhook with paid payment after a newer payment was prepared for the order', function () {
+test('can hit webhook with paid payment after a newer payment was prepared for the order', function (): void {
     $order = Order::make()->grandTotal(1234)->merge([
         'mollie' => ['id' => 'tr_'.Str::random()],
     ]);
@@ -142,7 +142,7 @@ test('can hit webhook with paid payment after a newer payment was prepared for t
     expect(PaymentStatus::Paid)->toBe($order->fresh()->paymentStatus());
 });
 
-test('cant hit webhook with failed or expired payment once the order has been paid or refunded', function (string $status, PaymentStatus $paymentStatus) {
+test('cant hit webhook with failed or expired payment once the order has been paid or refunded', function (string $status, PaymentStatus $paymentStatus): void {
     Event::fake([OrderPaymentFailed::class]);
 
     $order = Order::make()->grandTotal(1234)->paymentStatus($paymentStatus)->merge([
@@ -165,7 +165,7 @@ test('cant hit webhook with failed or expired payment once the order has been pa
     Event::assertNotDispatched(OrderPaymentFailed::class);
 })->with(['failed', 'expired'])->with([PaymentStatus::Paid, PaymentStatus::Refunded]);
 
-test('cant hit webhook with paid payment when amount paid does not match order', function (array $amount) {
+test('cant hit webhook with paid payment when amount paid does not match order', function (array $amount): void {
     $order = Order::make()->grandTotal(50000)->merge([
         'mollie' => ['id' => $molliePaymentId = 'tr_'.Str::random()],
     ]);
@@ -182,7 +182,7 @@ test('cant hit webhook with paid payment when amount paid does not match order',
     'different currency' => [['value' => '500.00', 'currency' => 'EUR']],
 ]);
 
-test('refunds the paid transaction when the coupon is no longer available', function () {
+test('refunds the paid transaction when the coupon is no longer available', function (): void {
     $coupon = Coupon::make()
         ->code('MOLLIE-LIMIT')
         ->type('fixed')

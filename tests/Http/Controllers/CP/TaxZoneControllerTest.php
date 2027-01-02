@@ -7,14 +7,14 @@ use Illuminate\Support\Facades\File;
 use Statamic\Facades\Role;
 use Statamic\Facades\User;
 
-beforeEach(function () {
+beforeEach(function (): void {
     collect(File::allFiles(base_path('content/simple-commerce/tax-zones')))
-        ->each(function ($file) {
+        ->each(function ($file): void {
             File::delete($file);
         });
 });
 
-test('can get index', function () {
+test('can get index', function (): void {
     TaxZone::make()
         ->name('United Kingdom (apart from the fact Scotland wants to leave)')
         ->country('GB')
@@ -28,7 +28,7 @@ test('can get index', function () {
         ->assertSee('United Kingdom');
 });
 
-test('can create tax zone', function () {
+test('can create tax zone', function (): void {
     $this
         ->actingAs(user())
         ->get('/cp/simple-commerce/tax/zones/create')
@@ -36,7 +36,7 @@ test('can create tax zone', function () {
         ->assertSee('Create Tax Zone');
 });
 
-test('can store tax zone', function () {
+test('can store tax zone', function (): void {
     $this
         ->actingAs(user())
         ->post('/cp/simple-commerce/tax/zones/create', [
@@ -47,7 +47,7 @@ test('can store tax zone', function () {
         ->assertSessionHasNoErrors();
 });
 
-test('cant store tax zone when there is already a tax zone covering the same country', function () {
+test('cant store tax zone when there is already a tax zone covering the same country', function (): void {
     TaxZone::make()
         ->id('the-us')
         ->name('The US')
@@ -63,7 +63,7 @@ test('cant store tax zone when there is already a tax zone covering the same cou
         ->assertSessionHasErrors();
 });
 
-test('cant store tax zone when there is already a tax zone covering the same country and region', function () {
+test('cant store tax zone when there is already a tax zone covering the same country and region', function (): void {
     TaxZone::make()
         ->id('the-us')
         ->name('The Alaska State')
@@ -81,7 +81,7 @@ test('cant store tax zone when there is already a tax zone covering the same cou
         ->assertSessionHasErrors();
 });
 
-test('can edit tax zone', function () {
+test('can edit tax zone', function (): void {
     TaxZone::make()
         ->id('united-kingdom')
         ->name('United Kingdom (apart from the fact Scotland wants to leave)')
@@ -96,7 +96,7 @@ test('can edit tax zone', function () {
         ->assertSee('United Kingdom');
 });
 
-test('can update tax zone', function () {
+test('can update tax zone', function (): void {
     TaxZone::make()
         ->id('united-kingdom')
         ->name('United Kingdom (apart from the fact Scotland wants to leave)')
@@ -112,7 +112,7 @@ test('can update tax zone', function () {
         ->assertJson([]);
 });
 
-test('cant update tax zone when there is already a tax zone covering the same country', function () {
+test('cant update tax zone when there is already a tax zone covering the same country', function (): void {
     // The one for editing
     TaxZone::make()
         ->id('united-states')
@@ -136,7 +136,7 @@ test('cant update tax zone when there is already a tax zone covering the same co
         ->assertSessionHasErrors();
 });
 
-test('cant update tax zone when there is already a tax zone covering the same country and region', function () {
+test('cant update tax zone when there is already a tax zone covering the same country and region', function (): void {
     // The one for editing
     TaxZone::make()
         ->id('alaska')
@@ -163,7 +163,7 @@ test('cant update tax zone when there is already a tax zone covering the same co
         ->assertSessionHasErrors();
 });
 
-test('can destroy tax zone', function () {
+test('can destroy tax zone', function (): void {
     TaxZone::make()
         ->id('the-states')
         ->name('United States')
@@ -180,7 +180,7 @@ test('can destroy tax zone', function () {
  * This test ensures that any rates belonging to this tax zone
  * are cleaned up during the delete process.
  */
-test('can destroy tax zone and delete assosiated rates', function () {
+test('can destroy tax zone and delete assosiated rates', function (): void {
     TaxZone::make()
         ->id('the-states')
         ->name('United States')
@@ -203,7 +203,7 @@ test('can destroy tax zone and delete assosiated rates', function () {
     $this->assertFileDoesNotExist($taxRate->path());
 });
 
-test('cant access tax zones without permission', function (string $method, string $uri, string $permission) {
+test('cant access tax zones without permission', function (string $method, string $uri, string $permission): void {
     $permissions = collect(['view tax zones', 'edit tax zones', 'create tax zones', 'delete tax zones'])
         ->reject($permission)
         ->prepend('access cp')

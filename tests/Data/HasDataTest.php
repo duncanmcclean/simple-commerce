@@ -2,11 +2,11 @@
 
 use DuncanMcClean\SimpleCommerce\Tests\Data\TraitAccess;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->trait = new TraitAccess;
 });
 
-test('can get all data', function () {
+test('can get all data', function (): void {
     $this->trait->data = collect([
         'foo' => 'bar',
         'fiz' => 'baa',
@@ -20,7 +20,7 @@ test('can get all data', function () {
     expect($data->has('fiz'))->toBeTrue();
 });
 
-test('can set data', function () {
+test('can set data', function (): void {
     $data = $this->trait->data([
         'joo' => 'mla',
         'dru' => 'pal',
@@ -32,7 +32,7 @@ test('can set data', function () {
     $this->assertArrayHasKey('dru', $this->trait->data->toArray());
 });
 
-test('can set data and ensure existing data has been overwritten', function () {
+test('can set data and ensure existing data has been overwritten', function (): void {
     $this->trait->data = collect([
         'foo' => 'bar',
         'fiz' => 'baa',
@@ -51,7 +51,7 @@ test('can set data and ensure existing data has been overwritten', function () {
     $this->assertArrayHasKey('dru', $this->trait->data->toArray());
 });
 
-test('returns true if has data', function () {
+test('returns true if has data', function (): void {
     $this->trait->data = collect([
         'foo' => 'bar',
     ]);
@@ -61,7 +61,7 @@ test('returns true if has data', function () {
     expect($has)->toBeTrue();
 });
 
-test('returns false if does not have data', function () {
+test('returns false if does not have data', function (): void {
     $this->trait->data = collect([
         'foo' => 'bar',
     ]);
@@ -71,7 +71,7 @@ test('returns false if does not have data', function () {
     expect($has)->toBeFalse();
 });
 
-test('can get data', function () {
+test('can get data', function (): void {
     $this->trait->data = collect([
         'foo' => 'bar',
     ]);
@@ -82,7 +82,7 @@ test('can get data', function () {
     expect('bar')->toBe($get);
 });
 
-test('returns null if data does not exist', function () {
+test('returns null if data does not exist', function (): void {
     $this->trait->data = collect([
         'foo' => 'bar',
     ]);
@@ -92,7 +92,7 @@ test('returns null if data does not exist', function () {
     expect($get)->toBeNull();
 });
 
-test('can set new data', function () {
+test('can set new data', function (): void {
     $this->trait->data = collect([
         'foo' => 'bar',
     ]);
@@ -103,7 +103,7 @@ test('can set new data', function () {
     expect('foo')->toBe($this->trait->get('bar'));
 });
 
-test('can set existing data', function () {
+test('can set existing data', function (): void {
     $this->trait->data = collect([
         'foo' => 'bar',
     ]);
@@ -114,7 +114,7 @@ test('can set existing data', function () {
     expect('barz')->toBe($this->trait->data->get('foo'));
 });
 
-test('can merge data', function () {
+test('can merge data', function (): void {
     $this->trait->data = collect([
         'foo' => 'barz',
     ]);
@@ -130,7 +130,7 @@ test('can merge data', function () {
     expect('baa')->toBe($this->trait->data->get('fiz'));
 });
 
-test('can get data as array', function () {
+test('can get data as array', function (): void {
     $this->trait->data = collect([
         'foo' => 'bar',
     ]);

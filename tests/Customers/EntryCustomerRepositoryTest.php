@@ -12,15 +12,15 @@ use Statamic\Testing\Concerns\PreventsSavingStacheItemsToDisk;
 
 uses(PreventsSavingStacheItemsToDisk::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     Stache::store('entries')->clear();
 });
 
-afterEach(function () {
+afterEach(function (): void {
     Collection::find('customers')->queryEntries()->get()->each->delete();
 });
 
-it('can get all customers', function () {
+it('can get all customers', function (): void {
     Customer::make()->email('cj.cregg@whitehouse.gov')->save();
     Customer::make()->email('leo.mcgary@whitehouse.gov')->save();
     Customer::make()->email('sam.seaborne@whitehouse.gov')->save();
@@ -35,7 +35,7 @@ it('can get all customers', function () {
     ]);
 });
 
-it('can query customers', function () {
+it('can query customers', function (): void {
     Customer::make()->email('cj.cregg@whitehouse.gov')->set('role', 'Press Secretary')->save();
     Customer::make()->email('leo.mcgary@whitehouse.gov')->save();
     Customer::make()->email('sam.seaborne@whitehouse.gov')->save();
@@ -55,7 +55,7 @@ it('can query customers', function () {
         ->and($query->get()[0]->email())->toBe('cj.cregg@whitehouse.gov');
 });
 
-it('can find customer by id', function () {
+it('can find customer by id', function (): void {
     Entry::make()
         ->collection('customers')
         ->id($id = Stache::generateId())
@@ -75,7 +75,7 @@ it('can find customer by id', function () {
     expect('smoke-at-firecom')->toBe($find->get('slug'));
 });
 
-it('can findOrFail customer by id', function () {
+it('can findOrFail customer by id', function (): void {
     Entry::make()
         ->collection('customers')
         ->id($id = Stache::generateId())
@@ -97,7 +97,7 @@ it('can findOrFail customer by id', function () {
     expect(fn () => Customer::findOrFail(123))->toThrow(CustomerNotFound::class);
 });
 
-it('can find customer by email', function () {
+it('can find customer by email', function (): void {
     Entry::make()
         ->collection('customers')
         ->id(Stache::generateId())
@@ -117,13 +117,13 @@ it('can find customer by email', function () {
     expect('sam-at-whitehousegov')->toBe($findByEmail->get('slug'));
 });
 
-it('can make customer', function () {
+it('can make customer', function (): void {
     $customer = Customer::make();
 
     expect($customer)->toBeInstanceOf(CustomerContract::class);
 });
 
-it('can save customer', function () {
+it('can save customer', function (): void {
     $create = Customer::make()
         ->email('joe.smith@example.com')
         ->data([
@@ -141,7 +141,7 @@ it('can save customer', function () {
     expect('joesmith-at-examplecom')->toBe($create->get('slug'));
 });
 
-it('can save customer and ensure entry is published', function () {
+it('can save customer and ensure entry is published', function (): void {
     $create = Customer::make()
         ->email('joe.smith@example.com')
         ->data([
@@ -160,7 +160,7 @@ it('can save customer and ensure entry is published', function () {
     expect($create->get('published'))->toBeTrue();
 });
 
-it('can delete customer', function () {
+it('can delete customer', function (): void {
     $customer = Customer::make()
         ->email('joe.smith@example.com')
         ->data([

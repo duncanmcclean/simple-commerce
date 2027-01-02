@@ -31,8 +31,8 @@ class PurgeCartOrdersCommand extends Command
         Order::query()
             ->whereOrderStatus(OrderStatus::Cart)
             ->where('updated_at', '<=', $fourteenDaysFromNow)
-            ->chunk(100, function ($orders) {
-                $orders->each(function ($order) {
+            ->chunk(100, function ($orders): void {
+                $orders->each(function ($order): void {
                     $this->line("Deleting Order: {$order->id()}");
                     $order->delete();
                 });

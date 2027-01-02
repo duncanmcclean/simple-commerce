@@ -20,11 +20,11 @@ use function PHPUnit\Framework\assertSame;
 uses(SetupCollections::class);
 uses(RefreshContent::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useBasicTaxEngine();
 });
 
-test('can get cart index', function () {
+test('can get cart index', function (): void {
     $cart = Order::make();
     $cart->save();
 
@@ -38,7 +38,7 @@ test('can get cart index', function () {
         ]);
 });
 
-test('can update cart', function () {
+test('can update cart', function (): void {
     Config::set('simple-commerce.field_whitelist.orders', ['shipping_note']);
 
     $cart = Order::make();
@@ -60,7 +60,7 @@ test('can update cart', function () {
     expect('Be careful pls.')->toBe($cart->get('shipping_note'));
 });
 
-test('can update cart and request json response', function () {
+test('can update cart and request json response', function (): void {
     Config::set('simple-commerce.field_whitelist.orders', ['shipping_note']);
 
     $cart = Order::make();
@@ -86,7 +86,7 @@ test('can update cart and request json response', function () {
     expect('Be careful pls.')->toBe($cart->get('shipping_note'));
 });
 
-test('cant update cart if fields not whitelisted in config', function () {
+test('cant update cart if fields not whitelisted in config', function (): void {
     Config::set('simple-commerce.field_whitelist.orders', []);
 
     $cart = Order::make();
@@ -108,7 +108,7 @@ test('cant update cart if fields not whitelisted in config', function () {
     expect($cart->get('shipping_note'))->toBeNull();
 });
 
-test('can update cart with form parameter validation disabled', function (?string $redirect, string $expectedRedirect) {
+test('can update cart with form parameter validation disabled', function (?string $redirect, string $expectedRedirect): void {
     app()->detectEnvironment(fn () => 'production');
 
     Config::set('simple-commerce.disable_form_parameter_validation', true);
@@ -128,7 +128,7 @@ test('can update cart with form parameter validation disabled', function (?strin
     'with redirect to another host' => ['https://evil.example', '/cart'],
 ]);
 
-test('cant update cart with a custom form request that is not a form request', function () {
+test('cant update cart with a custom form request that is not a form request', function (): void {
     app()->detectEnvironment(fn () => 'production');
 
     Config::set('simple-commerce.disable_form_parameter_validation', true);
@@ -144,7 +144,7 @@ test('cant update cart with a custom form request that is not a form request', f
         ->assertStatus(400);
 });
 
-test('can update cart and ensure custom form request is used', function () {
+test('can update cart and ensure custom form request is used', function (): void {
     Config::set('simple-commerce.field_whitelist.orders', ['shipping_note']);
 
     $cart = Order::make();
@@ -170,7 +170,7 @@ test('can update cart and ensure custom form request is used', function () {
     $this->assertArrayNotHasKey('shipping_note', $cart->data());
 });
 
-test('can update cart and ensure custom form request is used and request is not saved to order', function () {
+test('can update cart and ensure custom form request is used and request is not saved to order', function (): void {
     $cart = Order::make();
     $cart->save();
 
@@ -189,7 +189,7 @@ test('can update cart and ensure custom form request is used and request is not 
     $this->assertArrayNotHasKey('_request', $cart->data());
 });
 
-test('can update cart with customer already in cart', function () {
+test('can update cart with customer already in cart', function (): void {
     Config::set('simple-commerce.field_whitelist.orders', ['shipping_note']);
 
     $customer = Customer::make()
@@ -220,7 +220,7 @@ test('can update cart with customer already in cart', function () {
     expect($customer->id)->toBe($cart->customer()->id());
 });
 
-test('can update cart with customer already in cart and ensure a different email switches the customer', function () {
+test('can update cart with customer already in cart and ensure a different email switches the customer', function (): void {
     $customer = Customer::make()
         ->email('dan.smith@example.com')
         ->data([
@@ -250,7 +250,7 @@ test('can update cart with customer already in cart and ensure a different email
     expect(Customer::find($customer->id)->email())->toBe('dan.smith@example.com');
 });
 
-test('can update cart and change the email of the logged in users customer', function () {
+test('can update cart and change the email of the logged in users customer', function (): void {
     setupUserCustomerRepository();
 
     $user = User::make()->email('james@example.com');
@@ -272,7 +272,7 @@ test('can update cart and change the email of the logged in users customer', fun
     tearDownUserCustomerRepository();
 });
 
-test('cant update cart and change the email of the logged in users customer to another users email', function () {
+test('cant update cart and change the email of the logged in users customer to another users email', function (): void {
     setupUserCustomerRepository();
 
     $admin = User::make()->email('admin@example.com')->makeSuper();
@@ -299,7 +299,7 @@ test('cant update cart and change the email of the logged in users customer to a
     tearDownUserCustomerRepository();
 });
 
-test('cant update cart and change the email of another users customer', function () {
+test('cant update cart and change the email of another users customer', function (): void {
     setupUserCustomerRepository();
 
     $admin = User::make()->email('admin@example.com')->makeSuper();
@@ -322,7 +322,7 @@ test('cant update cart and change the email of another users customer', function
     tearDownUserCustomerRepository();
 });
 
-test('cart association does not grant access to an existing customer profile', function (bool $users, string $input, bool $loggedIn) {
+test('cart association does not grant access to an existing customer profile', function (bool $users, string $input, bool $loggedIn): void {
     if ($users) {
         setupUserCustomerRepository();
     }
@@ -392,7 +392,7 @@ test('cart association does not grant access to an existing customer profile', f
 /**
  * https://github.com/duncanmcclean/simple-commerce/issues/658
  */
-test('can update cart with customer already in cart with additional data', function () {
+test('can update cart with customer already in cart with additional data', function (): void {
     Config::set('simple-commerce.field_whitelist.orders', ['shipping_note']);
 
     Config::set('simple-commerce.field_whitelist.customers', [
@@ -433,7 +433,7 @@ test('can update cart with customer already in cart with additional data', funct
     expect('1st January 1980')->toBe($cart->customer()->get('dob'));
 });
 
-test('can update cart and create new customer', function () {
+test('can update cart and create new customer', function (): void {
     Config::set('simple-commerce.field_whitelist.orders', ['shipping_note']);
 
     $cart = Order::make();
@@ -459,7 +459,7 @@ test('can update cart and create new customer', function () {
     expect('joedoe@gmail.com')->toBe($customer->email());
 });
 
-test('can update cart and create new customer with first name and last name', function () {
+test('can update cart and create new customer with first name and last name', function (): void {
     Config::set('simple-commerce.field_whitelist.orders', ['shipping_note']);
 
     $cart = Order::make();
@@ -486,7 +486,7 @@ test('can update cart and create new customer with first name and last name', fu
     expect('joedoe@gmail.com')->toBe($customer->email());
 });
 
-test('cant update cart and create new customer if email contains spaces', function () {
+test('cant update cart and create new customer if email contains spaces', function (): void {
     $cart = Order::make();
     $cart->save();
 
@@ -512,7 +512,7 @@ test('cant update cart and create new customer if email contains spaces', functi
     }
 });
 
-test('cant update cart and create new customer if email contains path characters', function (string $email) {
+test('cant update cart and create new customer if email contains path characters', function (string $email): void {
     $cart = Order::make();
     $cart->save();
 
@@ -529,7 +529,7 @@ test('cant update cart and create new customer if email contains path characters
     'backslash' => '"x\\y"@example.com',
 ]);
 
-test('can update cart and existing customer by id', function () {
+test('can update cart and existing customer by id', function (): void {
     $customer = Customer::make()->email('jordan.smith@example.com')->data([
         'name' => 'Jordan Smith',
     ]);
@@ -562,7 +562,7 @@ test('can update cart and existing customer by id', function () {
     expect('Jordan Smith')->toBe($customer->get('name'));
 });
 
-test('can update cart and existing customer by email', function () {
+test('can update cart and existing customer by email', function (): void {
     $customer = Customer::make()->email('jack.simpson@example.com')->data([
         'name' => 'Jak Simpson',
     ]);
@@ -601,7 +601,7 @@ test('can update cart and existing customer by email', function () {
     expect('Jack Simpson')->toBe($customer->get('name'));
 });
 
-test('can update cart and existing customer by email with additional data', function () {
+test('can update cart and existing customer by email with additional data', function (): void {
     Config::set('simple-commerce.field_whitelist.customers', [
         'name', 'email', 'dob',
     ]);
@@ -643,7 +643,7 @@ test('can update cart and existing customer by email with additional data', func
     expect('1st January 1980')->toBe($cart->customer()->get('dob'));
 });
 
-test('can update cart and create new customer via customer array', function () {
+test('can update cart and create new customer via customer array', function (): void {
     $cart = Order::make();
     $cart->save();
 
@@ -669,7 +669,7 @@ test('can update cart and create new customer via customer array', function () {
     expect('rebecca.logan@example.com')->toBe($customer->email());
 });
 
-test('can create a customer from mixed top level and nested fields', function (array $data, string $email, string $name, bool $users) {
+test('can create a customer from mixed top level and nested fields', function (array $data, string $email, string $name, bool $users): void {
     if ($users) {
         setupUserCustomerRepository();
     }
@@ -709,7 +709,7 @@ test('can create a customer from mixed top level and nested fields', function (a
     ],
 ])->with(['entries' => false, 'users' => true]);
 
-test('can update cart and create new customer via customer array with first name and last name', function () {
+test('can update cart and create new customer via customer array with first name and last name', function (): void {
     Config::set('simple-commerce.field_whitelist.customers', [
         'first_name', 'last_name',
     ]);
@@ -740,7 +740,7 @@ test('can update cart and create new customer via customer array with first name
     expect('rebecca.logan@example.com')->toBe($customer->email());
 });
 
-test('can update cart and create new customer via customer array with additional data', function () {
+test('can update cart and create new customer via customer array with additional data', function (): void {
     Config::set('simple-commerce.field_whitelist.customers', [
         'name', 'email', 'dob',
     ]);
@@ -772,7 +772,7 @@ test('can update cart and create new customer via customer array with additional
     expect('1st January 1980')->toBe($cart->customer()->get('dob'));
 });
 
-test('cant update cart and create new customer via customer array if email contains spaces', function () {
+test('cant update cart and create new customer via customer array if email contains spaces', function (): void {
     $cart = Order::make();
     $cart->save();
 
@@ -802,7 +802,7 @@ test('cant update cart and create new customer via customer array if email conta
     }
 });
 
-test('cant update cart and create new customer via customer array if email contains path characters', function (string $email) {
+test('cant update cart and create new customer via customer array if email contains path characters', function (string $email): void {
     $cart = Order::make();
     $cart->save();
 
@@ -822,7 +822,7 @@ test('cant update cart and create new customer via customer array if email conta
 /**
  * PR: https://github.com/duncanmcclean/simple-commerce/pull/337
  */
-test('can update cart and ensure customer is not overwritten', function () {
+test('can update cart and ensure customer is not overwritten', function (): void {
     $customer = Customer::make()->email('duncan@test.com')->data([
         'name' => 'Duncan',
     ]);
@@ -852,7 +852,7 @@ test('can update cart and ensure customer is not overwritten', function () {
     expect($cartCustomer->get('name'))->toBe($customer->get('name'));
 })->skip();
 
-test('can update cart and use logged in user as customer', function () {
+test('can update cart and use logged in user as customer', function (): void {
     setupUserCustomerRepository();
 
     $cart = Order::make();
@@ -878,7 +878,7 @@ test('can update cart and use logged in user as customer', function () {
     tearDownUserCustomerRepository();
 });
 
-test('can update cart with custom redirect page', function () {
+test('can update cart with custom redirect page', function (): void {
     $cart = Order::make();
     $cart->save();
 
@@ -894,7 +894,7 @@ test('can update cart with custom redirect page', function () {
     $response->assertRedirect('/checkout');
 });
 
-test('can destroy cart', function () {
+test('can destroy cart', function (): void {
     $product = Product::make()->price(1000);
     $product->save();
 
@@ -924,7 +924,7 @@ test('can destroy cart', function () {
     expect([])->toBe($cart->lineItems()->toArray());
 });
 
-test('can destroy cart and request json response', function () {
+test('can destroy cart and request json response', function (): void {
     $product = Product::make()->price(1000);
     $product->save();
 

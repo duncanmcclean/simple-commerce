@@ -17,7 +17,7 @@ uses(SetupCollections::class);
 uses(RefreshDatabase::class);
 uses(UseDatabaseContentDrivers::class);
 
-it('can get all orders', function () {
+it('can get all orders', function (): void {
     $productOne = Product::make()->price(1000);
     $productOne->save();
 
@@ -58,7 +58,7 @@ it('can get all orders', function () {
     expect($orders->map->orderNumber()->toArray())->toBe([1002, 1003]);
 });
 
-it('can query orders', function () {
+it('can query orders', function (): void {
     $productOne = Product::make()->price(1000);
     $productOne->save();
 
@@ -164,7 +164,7 @@ it('can query orders', function () {
         ->and($query->get()[1]->orderNumber())->toBe(1004);
 });
 
-it('can find order', function () {
+it('can find order', function (): void {
     $product = Product::make()->price(1000);
     $product->save();
 
@@ -188,7 +188,7 @@ it('can find order', function () {
     expect('bar')->toBe($find->get('foo'));
 });
 
-it('can find order with custom column', function () {
+it('can find order with custom column', function (): void {
     $product = Product::make()->price(1000);
     $product->save();
 
@@ -214,7 +214,7 @@ it('can find order with custom column', function () {
     expect('Yes')->toBe($find->get('ordered_on_tuesday'));
 });
 
-it('can find order with status log events', function () {
+it('can find order with status log events', function (): void {
     $product = Product::make()->price(1000);
     $product->save();
 
@@ -253,7 +253,7 @@ it('can find order with status log events', function () {
     expect(OrderStatus::Dispatched)->toBe($find->statusLog()->last()->status);
 });
 
-it('can findOrFail order', function () {
+it('can findOrFail order', function (): void {
     $product = Product::make()->price(1000);
     $product->save();
 
@@ -279,7 +279,7 @@ it('can findOrFail order', function () {
     expect(fn () => Order::findOrFail(123))->toThrow(OrderNotFound::class);
 });
 
-it('can create order', function () {
+it('can create order', function (): void {
     $create = Order::make()
         ->status(OrderStatus::Placed)
         ->paymentStatus(PaymentStatus::Paid)
@@ -293,7 +293,7 @@ it('can create order', function () {
     expect(1000)->toBe($create->grandTotal());
 });
 
-it('can save order', function () {
+it('can save order', function (): void {
     $product = Product::make()->price(1000);
     $product->save();
 
@@ -320,7 +320,7 @@ it('can save order', function () {
     expect(true)->toBe($order->get('is_special_order'));
 });
 
-it('can save order when bit of data has its own column', function () {
+it('can save order when bit of data has its own column', function (): void {
     $product = Product::make()->price(1000);
     $product->save();
 
@@ -349,7 +349,7 @@ it('can save order when bit of data has its own column', function () {
     ]);
 });
 
-it('can save use_shipping_address_for_billing column', function () {
+it('can save use_shipping_address_for_billing column', function (): void {
     $orderRecord = OrderModel::create();
     $order = Order::find($orderRecord->id);
 
@@ -375,7 +375,7 @@ it('can save use_shipping_address_for_billing column', function () {
     $this->assertDatabaseHas('orders', ['id' => $orderRecord->id, 'use_shipping_address_for_billing' => false]);
 });
 
-it('can save order with status log events', function () {
+it('can save order with status log events', function (): void {
     $product = Product::make()->price(1000);
     $product->save();
 
@@ -416,7 +416,7 @@ it('can save order with status log events', function () {
     expect($orderRecord->statusLog->last()->data)->toBe(['foo' => 'bar', 'baz' => 'fax']);
 });
 
-it('can delete order', function () {
+it('can delete order', function (): void {
     $orderRecord = OrderModel::create([
         'payment_status' => 'paid',
         'grand_total' => 1000,

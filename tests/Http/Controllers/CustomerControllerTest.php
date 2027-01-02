@@ -9,7 +9,7 @@ use Statamic\Facades\User;
 
 uses(SetupCollections::class);
 
-test('cant get customer just because they are on the cart', function () {
+test('cant get customer just because they are on the cart', function (): void {
     $customer = Entry::make()
         ->collection('customers')
         ->slug('duncan_double_three_digital')
@@ -33,7 +33,7 @@ test('cant get customer just because they are on the cart', function () {
         ->assertDontSee('duncan@doublethree.digital');
 });
 
-test('can get customer as logged in user', function () {
+test('can get customer as logged in user', function (): void {
     $customer = Entry::make()
         ->collection('customers')
         ->slug('duncan_double_three_digital')
@@ -57,7 +57,7 @@ test('can get customer as logged in user', function () {
         ->assertSee('duncan@doublethree.digital');
 });
 
-test('cant get customer belonging to someone else', function () {
+test('cant get customer belonging to someone else', function (): void {
     $customer = Entry::make()
         ->collection('customers')
         ->slug('duncan_double_three_digital')
@@ -82,7 +82,7 @@ test('cant get customer belonging to someone else', function () {
         ->assertDontSee('duncan@doublethree.digital');
 });
 
-test('can update customer', function () {
+test('can update customer', function (): void {
     Config::set('simple-commerce.field_whitelist.customers', [
         'name', 'email', 'vip',
     ]);
@@ -121,7 +121,7 @@ test('can update customer', function () {
     expect(true)->toBe($customer->data()->get('vip'));
 });
 
-test('can update customer and request json', function () {
+test('can update customer and request json', function (): void {
     Config::set('simple-commerce.field_whitelist.customers', [
         'name', 'email', 'vip',
     ]);
@@ -164,7 +164,7 @@ test('can update customer and request json', function () {
     expect(true)->toBe($customer->data()->get('vip'));
 });
 
-test('cant update customer belonging to someone else', function () {
+test('cant update customer belonging to someone else', function (): void {
     Config::set('simple-commerce.field_whitelist.customers', [
         'name', 'email', 'vip',
     ]);
@@ -191,7 +191,7 @@ test('cant update customer belonging to someone else', function () {
     expect($customer->fresh()->get('vip'))->toBeNull();
 });
 
-test('cant update customer when email contains path characters', function (string $email) {
+test('cant update customer when email contains path characters', function (string $email): void {
     Config::set('simple-commerce.field_whitelist.customers', [
         'name', 'email',
     ]);
@@ -226,7 +226,7 @@ test('cant update customer when email contains path characters', function (strin
     'backslash' => '"x\\y"@example.com',
 ]);
 
-test('can update customer and ensure custom form request is used', function () {
+test('can update customer and ensure custom form request is used', function (): void {
     $customer = Entry::make()
         ->collection('customers')
         ->slug('duncan_double_three_digital')

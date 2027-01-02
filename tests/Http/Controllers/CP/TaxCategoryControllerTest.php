@@ -7,16 +7,16 @@ use Illuminate\Support\Facades\File;
 use Statamic\Facades\Role;
 use Statamic\Facades\User;
 
-beforeEach(function () {
+beforeEach(function (): void {
     if (File::exists(base_path('content/simple-commerce/tax-categories'))) {
         collect(File::allFiles(base_path('content/simple-commerce/tax-categories')))
-            ->each(function ($file) {
+            ->each(function ($file): void {
                 File::delete($file);
             });
     }
 });
 
-test('can get index', function () {
+test('can get index', function (): void {
     TaxCategory::make()
         ->name('General')
         ->description('For most products (except essential items)')
@@ -29,14 +29,14 @@ test('can get index', function () {
         ->assertSee('General');
 });
 
-test('can create tax category', function () {
+test('can create tax category', function (): void {
     $this
         ->actingAs(user())
         ->get('/cp/simple-commerce/tax/categories/create')
         ->assertOk();
 });
 
-test('can store tax category', function () {
+test('can store tax category', function (): void {
     $this
         ->actingAs(user())
         ->post('/cp/simple-commerce/tax/categories/create', [
@@ -46,7 +46,7 @@ test('can store tax category', function () {
         ->assertJsonStructure(['redirect']);
 });
 
-test('can edit tax category', function () {
+test('can edit tax category', function (): void {
     TaxCategory::make()
         ->id('hmmmm')
         ->name('Hmmmm')
@@ -61,7 +61,7 @@ test('can edit tax category', function () {
         ->assertSee('Thinking about something....');
 });
 
-test('can update tax category', function () {
+test('can update tax category', function (): void {
     TaxCategory::make()
         ->id('whoop')
         ->name('Whoop')
@@ -77,7 +77,7 @@ test('can update tax category', function () {
         ->assertJson([]);
 });
 
-test('can destroy tax category', function () {
+test('can destroy tax category', function (): void {
     TaxCategory::make()
         ->id('birthday')
         ->name('Birthday')
@@ -94,7 +94,7 @@ test('can destroy tax category', function () {
  * This test ensures that any rates belonging to this tax category
  * are cleaned up during the delete process.
  */
-test('can destroy tax category and delete assosiated rates', function () {
+test('can destroy tax category and delete assosiated rates', function (): void {
     TaxCategory::make()
         ->id('birthday')
         ->name('Birthday')
@@ -117,7 +117,7 @@ test('can destroy tax category and delete assosiated rates', function () {
     $this->assertFileDoesNotExist($taxRate->path());
 });
 
-test('cant access tax categories without permission', function (string $method, string $uri, string $permission) {
+test('cant access tax categories without permission', function (string $method, string $uri, string $permission): void {
     $permissions = collect(['view tax categories', 'edit tax categories', 'create tax categories', 'delete tax categories'])
         ->reject($permission)
         ->prepend('access cp')

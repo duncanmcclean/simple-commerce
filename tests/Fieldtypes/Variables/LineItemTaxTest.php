@@ -2,7 +2,7 @@
 
 use DuncanMcClean\SimpleCommerce\Fieldtypes\Variables\LineItemTax;
 
-test('can augment line item tax', function () {
+test('can augment line item tax', function (): void {
     $value = [
         'amount' => 1564,
         'rate' => 20,

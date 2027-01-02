@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Cache;
 
 uses(TestCase::class);
 
-test('stache items can be read back from the file cache', function (string $class) {
+test('stache items can be read back from the file cache', function (string $class): void {
     Cache::store('file')->put('serializable-classes-test', new $class);
 
     expect(Cache::store('file')->get('serializable-classes-test'))->toBeInstanceOf($class);

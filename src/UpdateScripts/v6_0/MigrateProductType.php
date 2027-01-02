@@ -18,8 +18,8 @@ class MigrateProductType extends UpdateScript
 
     public function update()
     {
-        Product::query()->chunk(100, function ($products) {
-            $products->each(function ($product) {
+        Product::query()->chunk(100, function ($products): void {
+            $products->each(function ($product): void {
                 $productType = 'physical';
 
                 if ($product->get('is_digital_product')) {
@@ -45,7 +45,7 @@ class MigrateProductType extends UpdateScript
         if ($productCollection = SimpleCommerce::productDriver()['collection']) {
             $productCollection = Collection::find($productCollection);
 
-            $productCollection->entryBlueprints()->each(function (Blueprint $blueprint) {
+            $productCollection->entryBlueprints()->each(function (Blueprint $blueprint): void {
                 if ($blueprint->hasTab(__('Digital Product'))) {
                     if ($blueprint->hasField('is_digital_product')) {
                         $blueprint->removeField('is_digital_product', __('Digital Product'));

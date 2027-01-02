@@ -15,11 +15,11 @@ use PayPalCheckoutSdk\Payments\CapturesRefundRequest;
 uses(SetupCollections::class);
 uses(RefreshContent::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->setupCollections();
 });
 
-test('can hit webhook with approved order', function () {
+test('can hit webhook with approved order', function (): void {
     $order = Order::make()->grandTotal(1234);
     $order->save();
 
@@ -31,7 +31,7 @@ test('can hit webhook with approved order', function () {
     expect(PaymentStatus::Paid)->toBe($order->fresh()->paymentStatus());
 });
 
-test('can hit webhook with approved order and ignores the order id in the posted payload', function () {
+test('can hit webhook with approved order and ignores the order id in the posted payload', function (): void {
     $cheapOrder = Order::make()->grandTotal(1);
     $cheapOrder->save();
 
@@ -46,7 +46,7 @@ test('can hit webhook with approved order and ignores the order id in the posted
     expect(PaymentStatus::Paid)->toBe($cheapOrder->fresh()->paymentStatus());
 });
 
-test('cant hit webhook with approved order when capture does not match order', function (string $status, string $amount, string $currency, string $captureStatus) {
+test('cant hit webhook with approved order when capture does not match order', function (string $status, string $amount, string $currency, string $captureStatus): void {
     $order = Order::make()->grandTotal(50000);
     $order->save();
 
@@ -100,7 +100,7 @@ function paypalCapture(string $orderId, string $amount, string $currency = 'GBP'
     ];
 }
 
-test('refunds the captured payment when the coupon is no longer available', function () {
+test('refunds the captured payment when the coupon is no longer available', function (): void {
     $coupon = Coupon::make()
         ->code('PAYPAL-LIMIT')
         ->type('fixed')
@@ -126,7 +126,7 @@ test('refunds the captured payment when the coupon is no longer available', func
     expect($coupon->fresh()->get('redeemed'))->toBe(1);
 });
 
-test('does not mark a pending refund as completed', function () {
+test('does not mark a pending refund as completed', function (): void {
     $order = Order::make()
         ->grandTotal(800)
         ->paymentStatus(PaymentStatus::Paid)

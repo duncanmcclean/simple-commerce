@@ -10,11 +10,11 @@ use Statamic\Events\UserBlueprintFound;
 use Statamic\Facades\Blueprint;
 use Statamic\Statamic;
 
-afterEach(function () {
+afterEach(function (): void {
     Blueprint::find('user')?->delete();
 });
 
-test('fields can be added to user blueprint', function () {
+test('fields can be added to user blueprint', function (): void {
     Config::set('simple-commerce.content.customers', [
         'repository' => UserCustomerRepository::class,
     ]);
@@ -42,7 +42,7 @@ test('fields can be added to user blueprint', function () {
     );
 });
 
-test('fields can not be added to user blueprint when customer driver is not user', function () {
+test('fields can not be added to user blueprint when customer driver is not user', function (): void {
     $blueprint = Blueprint::make('user')->save();
 
     $event = new UserBlueprintFound($blueprint);

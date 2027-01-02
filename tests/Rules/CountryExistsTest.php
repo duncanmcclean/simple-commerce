@@ -3,7 +3,7 @@
 use DuncanMcClean\SimpleCommerce\Rules\CountryExists;
 use Illuminate\Support\Facades\Validator;
 
-it('passes for matching iso code', function () {
+it('passes for matching iso code', function (): void {
     $data = [
         'country' => 'GB',
     ];
@@ -15,7 +15,7 @@ it('passes for matching iso code', function () {
     expect($validate->fails())->toBeFalse();
 });
 
-it('fails for made up country', function () {
+it('fails for made up country', function (): void {
     $data = [
         'country' => 'stataland',
     ];

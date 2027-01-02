@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Pipeline;
 
 uses()->group('calculator');
 
-it('resets totals', function () {
+it('resets totals', function (): void {
     $product = Product::make()->price(1000)->save();
 
     $order = Order::make()

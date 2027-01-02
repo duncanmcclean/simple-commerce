@@ -17,20 +17,20 @@ use Symfony\Component\Finder\Exception\DirectoryNotFoundException;
 
 uses(SetupCollections::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     try {
         collect(File::allFiles(base_path('content/simple-commerce/tax-categories')))
-            ->each(function ($file) {
+            ->each(function ($file): void {
                 File::delete($file);
             });
 
         collect(File::allFiles(base_path('content/simple-commerce/tax-rates')))
-            ->each(function ($file) {
+            ->each(function ($file): void {
                 File::delete($file);
             });
 
         collect(File::allFiles(base_path('content/simple-commerce/tax-zones')))
-            ->each(function ($file) {
+            ->each(function ($file): void {
                 File::delete($file);
             });
     } catch (DirectoryNotFoundException $e) {
@@ -38,7 +38,7 @@ beforeEach(function () {
     }
 });
 
-test('can correctly calculate line item tax rate based on country', function () {
+test('can correctly calculate line item tax rate based on country', function (): void {
     Config::set('simple-commerce.tax_engine', StandardTaxEngine::class);
 
     Config::set('simple-commerce.tax_engine_config', [
@@ -104,7 +104,7 @@ test('can correctly calculate line item tax rate based on country', function () 
     expect(200)->toBe($recalculate->taxTotal());
 });
 
-test('can correctly calculate line item tax rate based on region', function () {
+test('can correctly calculate line item tax rate based on region', function (): void {
     Config::set('simple-commerce.tax_engine', StandardTaxEngine::class);
 
     Config::set('simple-commerce.tax_engine_config', [
@@ -173,7 +173,7 @@ test('can correctly calculate line item tax rate based on region', function () {
     expect(150)->toBe($recalculate->taxTotal());
 });
 
-test('can correctly calculate line item tax rate when address has region but no addresses have a region', function () {
+test('can correctly calculate line item tax rate when address has region but no addresses have a region', function (): void {
     Config::set('simple-commerce.tax_engine', StandardTaxEngine::class);
 
     Config::set('simple-commerce.tax_engine_config', [
@@ -246,7 +246,7 @@ test('can correctly calculate line item tax rate when address has region but no 
     expect(150)->toBe($recalculate->taxTotal());
 });
 
-test('can correctly calculate line item tax zones when tax rates exists both with and without region', function () {
+test('can correctly calculate line item tax zones when tax rates exists both with and without region', function (): void {
     Config::set('simple-commerce.tax_engine', StandardTaxEngine::class);
 
     Config::set('simple-commerce.tax_engine_config', [
@@ -337,7 +337,7 @@ test('can correctly calculate line item tax zones when tax rates exists both wit
     expect(150)->toBe($recalculate->taxTotal());
 });
 
-test('can calculate line item tax rate when included in price', function () {
+test('can calculate line item tax rate when included in price', function (): void {
     Config::set('simple-commerce.tax_engine', StandardTaxEngine::class);
 
     Config::set('simple-commerce.tax_engine_config', [
@@ -404,7 +404,7 @@ test('can calculate line item tax rate when included in price', function () {
     expect(167)->toBe($recalculate->taxTotal());
 });
 
-test('can use default line item tax rate if no rate available', function () {
+test('can use default line item tax rate if no rate available', function (): void {
     Config::set('simple-commerce.tax_engine_config.behaviour.no_rate_available', 'default_rate');
 
     TaxCategory::make()
@@ -458,7 +458,7 @@ test('can use default line item tax rate if no rate available', function () {
     expect(107)->toBe($recalculate->taxTotal());
 });
 
-test('throws prevent checkout exception if no rate available', function () {
+test('throws prevent checkout exception if no rate available', function (): void {
     // Ensure an exception is thrown during this test
     $this->expectException(PreventCheckout::class);
 
@@ -509,7 +509,7 @@ test('throws prevent checkout exception if no rate available', function () {
     $order->recalculate();
 });
 
-test('uses default address if no address provided', function () {
+test('uses default address if no address provided', function (): void {
     Config::set('simple-commerce.tax_engine_config.behaviour.no_address_provided', 'default_address');
 
     Config::set('simple-commerce.tax_engine_config.behaviour.default_address', [
@@ -569,7 +569,7 @@ test('uses default address if no address provided', function () {
     expect(497)->toBe($recalculate->taxTotal());
 });
 
-test('throws prevent checkout exception if no address provided', function () {
+test('throws prevent checkout exception if no address provided', function (): void {
     // Ensure an exception is thrown during this test
     $this->expectException(PreventCheckout::class);
 
@@ -625,7 +625,7 @@ test('throws prevent checkout exception if no address provided', function () {
 });
 
 // https://github.com/duncanmcclean/simple-commerce/issues/856
-test('can use default shipping tax rate if no rate available', function () {
+test('can use default shipping tax rate if no rate available', function (): void {
     Config::set('simple-commerce.tax_engine_config.behaviour.no_rate_available', 'default_rate');
     SimpleCommerce::registerShippingMethod(Site::current()->handle(), DummyShippingMethod::class);
 
@@ -699,7 +699,7 @@ test('can use default shipping tax rate if no rate available', function () {
 });
 
 // https://github.com/duncanmcclean/simple-commerce/issues/1154
-test('tax rate with a decimal place is stored correctly', function () {
+test('tax rate with a decimal place is stored correctly', function (): void {
     Config::set('simple-commerce.tax_engine', StandardTaxEngine::class);
 
     Config::set('simple-commerce.tax_engine_config', [
@@ -766,7 +766,7 @@ test('tax rate with a decimal place is stored correctly', function () {
 });
 
 // https://github.com/duncanmcclean/simple-commerce/issues/1234
-test('can calculate line item tax rate when excluded in price', function () {
+test('can calculate line item tax rate when excluded in price', function (): void {
     Config::set('simple-commerce.tax_engine', StandardTaxEngine::class);
 
     Config::set('simple-commerce.tax_engine_config', [

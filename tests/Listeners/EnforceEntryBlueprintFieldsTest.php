@@ -4,14 +4,14 @@ use DuncanMcClean\SimpleCommerce\Listeners\EnforceEntryBlueprintFields;
 use Statamic\Events\EntryBlueprintFound;
 use Statamic\Facades\Blueprint;
 
-afterEach(function () {
+afterEach(function (): void {
     Blueprint::find('collections.customers.customer')?->delete();
     Blueprint::find('collections.products.product')?->delete();
     Blueprint::find('collections.orders.orders')?->delete();
     Blueprint::find('collections.orders.order')?->delete();
 });
 
-test('fields can be added to customer blueprint', function () {
+test('fields can be added to customer blueprint', function (): void {
     $blueprint = Blueprint::make('customer')
         ->setNamespace('collections.customers')
         ->save();
@@ -23,7 +23,7 @@ test('fields can be added to customer blueprint', function () {
     $this->assertTrue($handle->hasField('orders'));
 });
 
-test('fields can be added to product blueprint', function () {
+test('fields can be added to product blueprint', function (): void {
     $blueprint = Blueprint::make('product')
         ->setNamespace('collections.products')
         ->save();
@@ -37,7 +37,7 @@ test('fields can be added to product blueprint', function () {
     $this->assertTrue($handle->hasField('downloadable_asset'));
 });
 
-test('fields can be added to product blueprint with product variants', function () {
+test('fields can be added to product blueprint with product variants', function (): void {
     $blueprint = Blueprint::make('product')
         ->setNamespace('collections.products')
         ->setContents([
@@ -69,7 +69,7 @@ test('fields can be added to product blueprint with product variants', function 
     $this->assertTrue($optionFields->where('handle', 'downloadable_asset')->count() > 0);
 });
 
-test('digital product fields are not added to another blueprint', function () {
+test('digital product fields are not added to another blueprint', function (): void {
     $blueprint = Blueprint::make('orders')
         ->setNamespace('collections.orders')
         ->save();
@@ -83,7 +83,7 @@ test('digital product fields are not added to another blueprint', function () {
     $this->assertFalse($handle->hasField('downloadable_asset'));
 });
 
-test('fields can be added to order blueprint', function () {
+test('fields can be added to order blueprint', function (): void {
     $blueprint = Blueprint::make('order')
         ->setNamespace('collections.orders')
         ->save();

@@ -33,11 +33,11 @@ uses(SetupCollections::class);
 uses(RefreshContent::class);
 uses(PreventsSavingStacheItemsToDisk::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useBasicTaxEngine();
 });
 
-test('can post checkout', function () {
+test('can post checkout', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -85,7 +85,7 @@ test('can post checkout', function () {
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('cant post checkout and ensure custom form request is used', function () {
+test('cant post checkout and ensure custom form request is used', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -137,7 +137,7 @@ test('cant post checkout and ensure custom form request is used', function () {
     expect(session()->has('simple-commerce-cart'))->toBeTrue();
 });
 
-test('can post checkout with name and email', function () {
+test('can post checkout with name and email', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -195,7 +195,7 @@ test('can post checkout with name and email', function () {
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('can post checkout with first name and last name and email', function () {
+test('can post checkout with first name and last name and email', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -254,7 +254,7 @@ test('can post checkout with first name and last name and email', function () {
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('cant post checkout with name and email when email address contains spaces', function () {
+test('cant post checkout with name and email when email address contains spaces', function (): void {
     Event::fake();
 
     $product = Product::make()->price(5000)->data([
@@ -304,7 +304,7 @@ test('cant post checkout with name and email when email address contains spaces'
     expect(session()->has('simple-commerce-cart'))->toBeTrue();
 });
 
-test('cant post checkout when email address contains path characters', function (string $email) {
+test('cant post checkout when email address contains path characters', function (string $email): void {
     Event::fake();
 
     [$product, $order] = buildCartWithProducts();
@@ -332,7 +332,7 @@ test('cant post checkout when email address contains path characters', function 
     'backslash' => '"x\\y"@example.com',
 ]);
 
-test('can post checkout with only email', function () {
+test('can post checkout with only email', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -383,7 +383,7 @@ test('can post checkout with only email', function () {
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('can post checkout with customer already present in order', function () {
+test('can post checkout with customer already present in order', function (): void {
     $this->markTestSkipped();
 
     Event::fake();
@@ -450,7 +450,7 @@ test('can post checkout with customer already present in order', function () {
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('can post checkout with customer present in request', function () {
+test('can post checkout with customer present in request', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -517,7 +517,7 @@ test('can post checkout with customer present in request', function () {
 /**
  * https://github.com/duncanmcclean/simple-commerce/issues/629
  */
-test('can post checkout with customer where customer has invalid orders', function () {
+test('can post checkout with customer where customer has invalid orders', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -592,7 +592,7 @@ test('can post checkout with customer where customer has invalid orders', functi
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('can post checkout with customer array', function () {
+test('can post checkout with customer array', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -652,7 +652,7 @@ test('can post checkout with customer array', function () {
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('can post checkout with customer array and existing customer', function () {
+test('can post checkout with customer array and existing customer', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -724,7 +724,7 @@ test('can post checkout with customer array and existing customer', function () 
 /**
  * https://github.com/duncanmcclean/simple-commerce/issues/658
  */
-test('can post checkout with customer array with additional information', function () {
+test('can post checkout with customer array with additional information', function (): void {
     Config::set('simple-commerce.field_whitelist.customers', [
         'name', 'email', 'dob',
     ]);
@@ -793,7 +793,7 @@ test('can post checkout with customer array with additional information', functi
 /**
  * https://github.com/duncanmcclean/simple-commerce/issues/658
  */
-test('can post checkout with an existing customer without updating their profile', function () {
+test('can post checkout with an existing customer without updating their profile', function (): void {
     Config::set('simple-commerce.field_whitelist.customers', [
         'name', 'email', 'dob',
     ]);
@@ -872,7 +872,7 @@ test('can post checkout with an existing customer without updating their profile
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('can post checkout with customer array and use logged in user as customer', function () {
+test('can post checkout with customer array and use logged in user as customer', function (): void {
     Event::fake();
     setupUserCustomerRepository();
 
@@ -936,7 +936,7 @@ test('can post checkout with customer array and use logged in user as customer',
     tearDownUserCustomerRepository();
 });
 
-test('can post checkout with coupon', function () {
+test('can post checkout with coupon', function (): void {
     Config::set('simple-commerce.tax_engine_config.rate', 0);
     Config::set('simple-commerce.sites.default.shipping.methods', []);
 
@@ -1006,7 +1006,7 @@ test('can post checkout with coupon', function () {
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('can post checkout with coupon when checkout request will reach the coupons maximum uses value', function () {
+test('can post checkout with coupon when checkout request will reach the coupons maximum uses value', function (): void {
     Config::set('simple-commerce.tax_engine_config.rate', 0);
     Config::set('simple-commerce.sites.default.shipping.methods', []);
 
@@ -1071,7 +1071,7 @@ test('can post checkout with coupon when checkout request will reach the coupons
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('cant post checkout with coupon where minimum cart value has not been reached', function () {
+test('cant post checkout with coupon where minimum cart value has not been reached', function (): void {
     $this->markTestSkipped();
 
     Config::set('simple-commerce.tax_engine_config.rate', 0);
@@ -1147,7 +1147,7 @@ test('cant post checkout with coupon where minimum cart value has not been reach
     expect(session()->has('simple-commerce-cart'))->toBeTrue();
 });
 
-test('cant post checkout with coupon when coupon has been redeemed for maxium uses', function () {
+test('cant post checkout with coupon when coupon has been redeemed for maxium uses', function (): void {
     Config::set('simple-commerce.tax_engine_config.rate', 0);
     Config::set('simple-commerce.sites.default.shipping.methods', []);
 
@@ -1222,7 +1222,7 @@ test('cant post checkout with coupon when coupon has been redeemed for maxium us
     expect(session()->has('simple-commerce-cart'))->toBeTrue();
 });
 
-test('cant post checkout with coupon where coupon is only valid for products not in cart', function () {
+test('cant post checkout with coupon where coupon is only valid for products not in cart', function (): void {
     Config::set('simple-commerce.tax_engine_config.rate', 0);
     Config::set('simple-commerce.sites.default.shipping.methods', []);
 
@@ -1297,7 +1297,7 @@ test('cant post checkout with coupon where coupon is only valid for products not
     expect(session()->has('simple-commerce-cart'))->toBeTrue();
 });
 
-test('can post checkout with product with stock counter', function () {
+test('can post checkout with product with stock counter', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -1349,7 +1349,7 @@ test('can post checkout with product with stock counter', function () {
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('can post checkout when product is running low on stock', function () {
+test('can post checkout when product is running low on stock', function (): void {
     Config::set('simple-commerce.low_stock_threshold', 10);
 
     Event::fake();
@@ -1405,7 +1405,7 @@ test('can post checkout when product is running low on stock', function () {
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('cant post checkout when product has no stock', function () {
+test('cant post checkout when product has no stock', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -1466,7 +1466,7 @@ test('cant post checkout when product has no stock', function () {
     expect(session()->has('simple-commerce-cart'))->toBeTrue();
 });
 
-test('cant post checkout when product has a single item left in stock and single quantity in cart', function () {
+test('cant post checkout when product has a single item left in stock and single quantity in cart', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -1522,7 +1522,7 @@ test('cant post checkout when product has a single item left in stock and single
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('can post checkout with variant product with stock counter', function () {
+test('can post checkout with variant product with stock counter', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -1597,7 +1597,7 @@ test('can post checkout with variant product with stock counter', function () {
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('can post checkout when variant product is running low on stock', function () {
+test('can post checkout when variant product is running low on stock', function (): void {
     Config::set('simple-commerce.low_stock_threshold', 10);
 
     Event::fake();
@@ -1676,7 +1676,7 @@ test('can post checkout when variant product is running low on stock', function 
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('cant post checkout when variant product has no stock', function () {
+test('cant post checkout when variant product has no stock', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -1758,7 +1758,7 @@ test('cant post checkout when variant product has no stock', function () {
     expect(session()->has('simple-commerce-cart'))->toBeTrue();
 });
 
-test('can post checkout when variant product has a single item left in stock and single quantity in cart', function () {
+test('can post checkout when variant product has a single item left in stock and single quantity in cart', function (): void {
     Config::set('simple-commerce.low_stock_threshold', 10);
 
     Event::fake();
@@ -1838,7 +1838,7 @@ test('can post checkout when variant product has a single item left in stock and
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('can post checkout and ensure remaining request data is saved to order', function () {
+test('can post checkout and ensure remaining request data is saved to order', function (): void {
     Event::fake();
 
     Config::set('simple-commerce.field_whitelist.orders', ['the_extra']);
@@ -1898,7 +1898,7 @@ test('can post checkout and ensure remaining request data is saved to order', fu
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('cant post checkout and ensure remaining request data is saved to order if fields not whitelisted in config', function () {
+test('cant post checkout and ensure remaining request data is saved to order if fields not whitelisted in config', function (): void {
     Event::fake();
 
     Config::set('simple-commerce.field_whitelist.orders', []);
@@ -1958,7 +1958,7 @@ test('cant post checkout and ensure remaining request data is saved to order if 
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('can post checkout with no payment information on free order', function () {
+test('can post checkout with no payment information on free order', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -2003,7 +2003,7 @@ test('can post checkout with no payment information on free order', function () 
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('cant post checkout with no payment information on paid order', function () {
+test('cant post checkout with no payment information on paid order', function (): void {
     $this->markTestIncomplete();
 
     Event::fake();
@@ -2050,7 +2050,7 @@ test('cant post checkout with no payment information on paid order', function ()
     expect(session()->has('simple-commerce-cart'))->toBeTrue();
 });
 
-test('cant post checkout with no gateway in request', function () {
+test('cant post checkout with no gateway in request', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -2094,7 +2094,7 @@ test('cant post checkout with no gateway in request', function () {
     expect(session()->has('simple-commerce-cart'))->toBeTrue();
 });
 
-test('cant post checkout with invalid gateway in request', function () {
+test('cant post checkout with invalid gateway in request', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -2139,7 +2139,7 @@ test('cant post checkout with invalid gateway in request', function () {
     expect(session()->has('simple-commerce-cart'))->toBeTrue();
 });
 
-test('can post checkout requesting json and ensure json is returned', function () {
+test('can post checkout requesting json and ensure json is returned', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -2198,7 +2198,7 @@ test('can post checkout requesting json and ensure json is returned', function (
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('can post checkout and ensure user is redirected', function () {
+test('can post checkout and ensure user is redirected', function (): void {
     Event::fake();
 
     $product = Product::make()
@@ -2254,7 +2254,7 @@ test('can post checkout and ensure user is redirected', function () {
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('can post checkout and ensure order paid notifications are sent', function () {
+test('can post checkout and ensure order paid notifications are sent', function (): void {
     config(['simple-commerce.notifications.order_paid' => [
         CustomerOrderPaid::class => [
             'to' => 'customer',
@@ -2318,7 +2318,7 @@ test('can post checkout and ensure order paid notifications are sent', function 
     expect(session()->has('simple-commerce-cart'))->toBeFalse();
 });
 
-test('can post checkout and ensure temp gateway data is tidied up', function () {
+test('can post checkout and ensure temp gateway data is tidied up', function (): void {
     Notification::fake();
 
     $product = Product::make()
@@ -2372,7 +2372,7 @@ test('can post checkout and ensure temp gateway data is tidied up', function () 
     expect($order->get('dummy'))->toBeNull();
 });
 
-test('can post checkout and ensure gateway validation rules are used', function () {
+test('can post checkout and ensure gateway validation rules are used', function (): void {
     Event::fake();
 
     SimpleCommerce::registerGateway(TestValidationGateway::class);
@@ -2423,7 +2423,7 @@ test('can post checkout and ensure gateway validation rules are used', function 
     expect(session()->has('simple-commerce-cart'))->toBeTrue();
 });
 
-test('can post checkout and ensure gateway errors are handled correctly', function () {
+test('can post checkout and ensure gateway errors are handled correctly', function (): void {
     Event::fake();
 
     SimpleCommerce::registerGateway(TestCheckoutErrorGateway::class);

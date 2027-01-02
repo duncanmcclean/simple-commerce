@@ -20,7 +20,7 @@ class UpdateCouponExpiryDate extends UpdateScript
                 return $coupon->get('enabled') === false
                     && $coupon->get('expires_at') === null;
             })
-            ->each(function ($coupon) {
+            ->each(function ($coupon): void {
                 $coupon->set('expires_at', Carbon::now()->format('Y-m-d'))->save();
             });
     }

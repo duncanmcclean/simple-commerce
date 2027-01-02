@@ -23,7 +23,7 @@ use Stripe\Stripe;
 uses(SetupCollections::class);
 uses(RefreshContent::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->setupCollections();
 
     $this->cardElementsGateway = new StripeGateway([
@@ -37,18 +37,18 @@ beforeEach(function () {
     ]);
 });
 
-afterEach(function () {
+afterEach(function (): void {
     ApiRequestor::setHttpClient(null);
 });
 
-test('has a name', function () {
+test('has a name', function (): void {
     $name = $this->cardElementsGateway->name();
 
     expect($name)->toBeString();
     expect($name)->toBe('Stripe');
 });
 
-test('can prepare', function () {
+test('can prepare', function (): void {
     $product = Product::make()
         ->price(5500)
         ->data([
@@ -89,7 +89,7 @@ test('can prepare', function () {
     expect($paymentIntent->receipt_email)->toBeNull();
 })->skip(! env('STRIPE_SECRET'));
 
-test('can prepare with customer', function () {
+test('can prepare with customer', function (): void {
     $product = Product::make()
         ->price(1299)
         ->data([
@@ -139,7 +139,7 @@ test('can prepare with customer', function () {
     expect('george@example.com')->toBe($stripeCustomer->email);
 })->skip(! env('STRIPE_SECRET'));
 
-test('can prepare with receipt email', function () {
+test('can prepare with receipt email', function (): void {
     $product = Product::make()
         ->price(1299)
         ->data([
@@ -194,7 +194,7 @@ test('can prepare with receipt email', function () {
     expect('george@example.com')->toBe($stripeCustomer->email);
 })->skip(! env('STRIPE_SECRET'));
 
-test('can prepare with payment intent data closure', function () {
+test('can prepare with payment intent data closure', function (): void {
     $this->cardElementsGateway->setConfig([
         'secret' => env('STRIPE_SECRET'),
         'payment_intent_data' => function (ContractsOrder $order) {
@@ -253,7 +253,7 @@ test('can prepare with payment intent data closure', function () {
     ]);
 })->skip(! env('STRIPE_SECRET'));
 
-test('can checkout when in card elements mode', function () {
+test('can checkout when in card elements mode', function (): void {
     $order = Order::make()->grandTotal(1234)->merge([
         'stripe' => ['intent' => 'pi_123456789122345'],
     ]);
@@ -278,7 +278,7 @@ test('can checkout when in card elements mode', function () {
     $this->assertNotNull($order->statusLogIncludes(PaymentStatus::Paid));
 });
 
-test('cant checkout when in card elements mode and payment is incomplete or does not match order', function (array $paymentIntent) {
+test('cant checkout when in card elements mode and payment is incomplete or does not match order', function (array $paymentIntent): void {
     $order = Order::make()->grandTotal(1234)->merge([
         'stripe' => ['intent' => 'pi_123456789122345'],
     ]);
@@ -302,7 +302,7 @@ test('cant checkout when in card elements mode and payment is incomplete or does
     'different currency' => [['currency' => 'usd']],
 ]);
 
-test('cant checkout when in payment elements mode', function () {
+test('cant checkout when in payment elements mode', function (): void {
     Stripe::setApiKey(env('STRIPE_SECRET'));
 
     $product = Product::make()
@@ -360,7 +360,7 @@ test('cant checkout when in payment elements mode', function () {
     $this->assertNotNull($order->statusLogIncludes(PaymentStatus::Paid));
 })->skip(! env('STRIPE_SECRET'));
 
-test('has checkout rules', function () {
+test('has checkout rules', function (): void {
     $rules = (new StripeGateway)->checkoutRules();
 
     expect($rules)->toBeArray();
@@ -370,7 +370,7 @@ test('has checkout rules', function () {
     ], $rules);
 });
 
-test('can refund charge', function () {
+test('can refund charge', function (): void {
     Stripe::setApiKey(env('STRIPE_SECRET'));
 
     $order = Order::make()->grandTotal(1234);
@@ -411,7 +411,7 @@ test('can refund charge', function () {
     expect($paymentIntent)->toBe($refund['payment_intent']);
 })->skip(! env('STRIPE_SECRET'));
 
-test('can hit webhook with payment intent succeeded event', function () {
+test('can hit webhook with payment intent succeeded event', function (): void {
     $order = Order::make()->grandTotal(1234);
     $order->save();
 
@@ -437,7 +437,7 @@ test('can hit webhook with payment intent succeeded event', function () {
     ]);
 });
 
-test('uses custom payment completion overrides for checkout and webhooks', function (string $mode) {
+test('uses custom payment completion overrides for checkout and webhooks', function (string $mode): void {
     $order = Order::make()
         ->grandTotal(1234)
         ->set('stripe', ['intent' => 'pi_123456789122345'])
@@ -467,7 +467,7 @@ test('uses custom payment completion overrides for checkout and webhooks', funct
     expect($order->statusLog()->last()->data)->toBe(['source' => 'custom-gateway']);
 })->with(['card_elements', 'payment_elements']);
 
-test('cant hit webhook with payment intent succeeded event when amount paid does not match order', function (array $paymentIntent) {
+test('cant hit webhook with payment intent succeeded event when amount paid does not match order', function (array $paymentIntent): void {
     $order = Order::make()->grandTotal(50000);
     $order->save();
 
@@ -484,7 +484,7 @@ test('cant hit webhook with payment intent succeeded event when amount paid does
     'different currency' => [['amount_received' => 50000, 'currency' => 'usd']],
 ]);
 
-test('cant hit webhook with event unknown to stripe', function () {
+test('cant hit webhook with event unknown to stripe', function (): void {
     $order = Order::make();
     $order->save();
 
@@ -500,7 +500,7 @@ test('cant hit webhook with event unknown to stripe', function () {
     expect(PaymentStatus::Unpaid)->toBe($order->fresh()->paymentStatus());
 });
 
-test('returns array from payment display', function () {
+test('returns array from payment display', function (): void {
     Stripe::setApiKey(env('STRIPE_SECRET'));
 
     $fieldtypeDisplay = $this->cardElementsGateway->fieldtypeDisplay([
@@ -522,7 +522,7 @@ test('returns array from payment display', function () {
     ], $fieldtypeDisplay);
 })->skip(! env('STRIPE_SECRET'));
 
-test('does not return array from payment display if no payment intent is set', function () {
+test('does not return array from payment display if no payment intent is set', function (): void {
     $fieldtypeDisplay = $this->cardElementsGateway->fieldtypeDisplay([
         'use' => StripeGateway::handle(),
         'data' => [],
@@ -580,7 +580,7 @@ function stripeWebhookRequest(string $payload): Request
     return new Request([], [], [], [], [], [], $payload);
 }
 
-test('refunds the confirmed intent rather than a newer prepared intent', function () {
+test('refunds the confirmed intent rather than a newer prepared intent', function (): void {
     $requests = [];
 
     $coupon = Coupon::make()

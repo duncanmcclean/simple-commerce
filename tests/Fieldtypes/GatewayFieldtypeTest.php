@@ -7,20 +7,20 @@ use Illuminate\Support\Facades\Auth;
 use Statamic\Facades\User;
 use Statamic\Fields\Field;
 
-test('can get title', function () {
+test('can get title', function (): void {
     $title = GatewayFieldtype::title();
 
     expect($title)->toBe('Payment Gateway');
 });
 
-test('can preload', function () {
+test('can preload', function (): void {
     $preload = (new GatewayFieldtype)->preload();
 
     expect($preload)->toBeArray();
     $this->assertArrayHasKey('gateways', $preload);
 });
 
-test('can preprocess', function () {
+test('can preprocess', function (): void {
     $order = Order::make();
     $order->save();
 
@@ -61,7 +61,7 @@ test('can preprocess', function () {
     $this->assertArrayHasKey('action_url', $preProcess);
 });
 
-test('can process', function () {
+test('can process', function (): void {
     $process = (new GatewayFieldtype)->process([
         'data' => [
             'use' => DummyGateway::handle(),
@@ -78,7 +78,7 @@ test('can process', function () {
     ], $process);
 });
 
-test('can augment', function () {
+test('can augment', function (): void {
     $augment = (new GatewayFieldtype)->augment([
         'use' => DummyGateway::handle(),
         'data' => ['smth' => 'cool'],
@@ -96,7 +96,7 @@ test('can augment', function () {
     $this->assertArrayHasKey('data', $augment);
 });
 
-test('can preprocess index', function () {
+test('can preprocess index', function (): void {
     $preProcessIndex = (new GatewayFieldtype)->preProcessIndex([
         'use' => DummyGateway::handle(),
         'data' => ['smth' => 'cool'],

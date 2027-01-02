@@ -13,7 +13,7 @@ use Statamic\Facades\Stache;
 use function Pest\Laravel\withoutExceptionHandling;
 use function Pest\Laravel\withSession;
 
-it('handles a successful callback response from the gateway', function () {
+it('handles a successful callback response from the gateway', function (): void {
     CallbackTestGateway::$expectedCallbackResult = true;
     SimpleCommerce::registerGateway(CallbackTestGateway::class, []);
 
@@ -31,7 +31,7 @@ it('handles a successful callback response from the gateway', function () {
     CallbackTestGateway::$expectedCallbackResult = null;
 });
 
-it('does not expose the customer profile in a successful callback response', function () {
+it('does not expose the customer profile in a successful callback response', function (): void {
     CallbackTestGateway::$expectedCallbackResult = true;
     SimpleCommerce::registerGateway(CallbackTestGateway::class, []);
 
@@ -55,7 +55,7 @@ it('does not expose the customer profile in a successful callback response', fun
     CallbackTestGateway::$expectedCallbackResult = null;
 });
 
-it('handles an unsuccessful callback response from the gateway', function () {
+it('handles an unsuccessful callback response from the gateway', function (): void {
     CallbackTestGateway::$expectedCallbackResult = false;
     SimpleCommerce::registerGateway(CallbackTestGateway::class, []);
 
@@ -73,7 +73,7 @@ it('handles an unsuccessful callback response from the gateway', function () {
     CallbackTestGateway::$expectedCallbackResult = null;
 });
 
-it('handles a successful payment status check when gateway does not implement callback method', function () {
+it('handles a successful payment status check when gateway does not implement callback method', function (): void {
     CallbackTestGateway::$expectedCallbackResult = 'throw';
     SimpleCommerce::registerGateway(CallbackTestGateway::class, []);
 
@@ -91,7 +91,7 @@ it('handles a successful payment status check when gateway does not implement ca
     CallbackTestGateway::$expectedCallbackResult = null;
 });
 
-it('handles an unsuccessful payment status check when gateway does not implement callback method', function () {
+it('handles an unsuccessful payment status check when gateway does not implement callback method', function (): void {
     CallbackTestGateway::$expectedCallbackResult = 'throw';
     SimpleCommerce::registerGateway(CallbackTestGateway::class, []);
 
@@ -110,7 +110,7 @@ it('handles an unsuccessful payment status check when gateway does not implement
     CallbackTestGateway::$expectedCallbackResult = null;
 });
 
-it('gets the order ID from the request', function () {
+it('gets the order ID from the request', function (): void {
     CallbackTestGateway::$expectedCallbackResult = true;
     SimpleCommerce::registerGateway(CallbackTestGateway::class, []);
 
@@ -128,7 +128,7 @@ it('gets the order ID from the request', function () {
     CallbackTestGateway::$expectedCallbackResult = null;
 });
 
-it('refuses an order ID from the request that is not the current cart', function (?string $cartId) {
+it('refuses an order ID from the request that is not the current cart', function (?string $cartId): void {
     CallbackTestGateway::$expectedCallbackResult = true;
     SimpleCommerce::registerGateway(CallbackTestGateway::class, []);
 
@@ -151,7 +151,7 @@ it('refuses an order ID from the request that is not the current cart', function
     'no cart' => null,
 ]);
 
-it('redirects to a same-host url after a successful callback', function () {
+it('redirects to a same-host url after a successful callback', function (): void {
     CallbackTestGateway::$expectedCallbackResult = true;
     SimpleCommerce::registerGateway(CallbackTestGateway::class, []);
 
@@ -164,7 +164,7 @@ it('redirects to a same-host url after a successful callback', function () {
     CallbackTestGateway::$expectedCallbackResult = null;
 });
 
-it('does not redirect to another host after a callback', function (bool $callbackResult, string $parameter, string $url) {
+it('does not redirect to another host after a callback', function (bool $callbackResult, string $parameter, string $url): void {
     CallbackTestGateway::$expectedCallbackResult = $callbackResult;
     SimpleCommerce::registerGateway(CallbackTestGateway::class, []);
 
@@ -182,11 +182,11 @@ it('does not redirect to another host after a callback', function (bool $callbac
     'protocol-relative url' => [true, '_redirect', '//evil.example'],
 ]);
 
-it('throws an exception when the provided gateway does not exist', function () {
+it('throws an exception when the provided gateway does not exist', function (): void {
     $order = Order::make()->id('abc')->save();
     $order->save();
 
-    expect(function () {
+    expect(function (): void {
         withoutExceptionHandling()
             ->withSession(['simple-commerce-cart' => 'abc'])
             ->get('/!/simple-commerce/gateways/some_gateway_that_does_not_exist/callback');
@@ -195,7 +195,7 @@ it('throws an exception when the provided gateway does not exist', function () {
     expect($order->fresh()->status())->toBe(OrderStatus::Cart);
 });
 
-it('does not place a cancelled order or confirm a payment before its webhook completes', function (OrderStatus $status, PaymentStatus $paymentStatus) {
+it('does not place a cancelled order or confirm a payment before its webhook completes', function (OrderStatus $status, PaymentStatus $paymentStatus): void {
     CallbackTestGateway::$expectedCallbackResult = true;
     SimpleCommerce::registerGateway(CallbackTestGateway::class, []);
 

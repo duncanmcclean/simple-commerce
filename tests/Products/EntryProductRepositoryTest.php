@@ -10,11 +10,11 @@ use Statamic\Testing\Concerns\PreventsSavingStacheItemsToDisk;
 
 uses(PreventsSavingStacheItemsToDisk::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     Stache::store('entries')->clear();
 });
 
-it('can get all products', function () {
+it('can get all products', function (): void {
     Product::make()->id('one')->price(1500)->save();
     Product::make()->id('two')->price(2520)->save();
     Product::make()->id('three')->price(3000)->save();
@@ -25,7 +25,7 @@ it('can get all products', function () {
     expect($products->map->id()->toArray())->toBe(['one', 'two', 'three']);
 });
 
-it('can query products', function () {
+it('can query products', function (): void {
     Product::make()->id('one')->price(1500)->save();
     Product::make()->id('two')->price(2520)->save();
     Product::make()->id('three')->price(3000)->save();
@@ -39,7 +39,7 @@ it('can query products', function () {
     expect($query->get()[0])->toBeInstanceOf(ProductContract::class);
 });
 
-it('can find product', function () {
+it('can find product', function (): void {
     Product::make()->id('one')->price(1500)->save();
 
     $product = Product::find('one');
@@ -47,7 +47,7 @@ it('can find product', function () {
     expect($product)->toBeInstanceOf(ProductContract::class);
 });
 
-it('can findOrFail product', function () {
+it('can findOrFail product', function (): void {
     Product::make()->id('one')->price(1500)->save();
 
     $product = Product::findOrFail('one');
@@ -57,13 +57,13 @@ it('can findOrFail product', function () {
     expect(fn () => Product::findOrFail(123))->toThrow(ProductNotFound::class);
 });
 
-it('can make product', function () {
+it('can make product', function (): void {
     $product = Product::make();
 
     expect($product)->toBeInstanceOf(ProductContract::class);
 });
 
-it('can save product', function () {
+it('can save product', function (): void {
     $product = Product::make()->id('one')->price(1500);
 
     expect($product->resource())->toBeNull();
@@ -73,7 +73,7 @@ it('can save product', function () {
     expect($product->resource())->toBeInstanceOf(Entry::class);
 });
 
-it('can delete product', function () {
+it('can delete product', function (): void {
     $product = Product::make()->id('one')->price(1500)->save();
 
     expect($product->resource())->toBeInstanceOf(Entry::class);

@@ -12,11 +12,11 @@ use Statamic\Facades\Role;
 use Statamic\Facades\Stache;
 use Statamic\Facades\User;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->action = new RefundAction;
 });
 
-test('is visible to paid and non refunded order', function () {
+test('is visible to paid and non refunded order', function (): void {
     $order = Order::make()->status(OrderStatus::Placed)->paymentStatus(PaymentStatus::Paid);
     $order->save();
 
@@ -25,7 +25,7 @@ test('is visible to paid and non refunded order', function () {
     expect($action)->toBeTrue();
 })->skip();
 
-test('is not visible to unpaid orders', function () {
+test('is not visible to unpaid orders', function (): void {
     $order = Order::make()->status(OrderStatus::Cart)->paymentStatus(PaymentStatus::Unpaid);
     $order->save();
 
@@ -34,7 +34,7 @@ test('is not visible to unpaid orders', function () {
     expect($action)->toBeFalse();
 })->skip();
 
-test('is not visible to already refunded orders', function () {
+test('is not visible to already refunded orders', function (): void {
     $order = Order::make()->paymentStatus(PaymentStatus::Refunded);
 
     $order->save();
@@ -44,7 +44,7 @@ test('is not visible to already refunded orders', function () {
     expect($action)->toBeFalse();
 })->skip();
 
-test('is not visible to products', function () {
+test('is not visible to products', function (): void {
     $product = Product::make()
         ->price(1200)
         ->data([
@@ -58,7 +58,7 @@ test('is not visible to products', function () {
     expect($action)->toBeFalse();
 })->skip();
 
-test('is not able to be run in bulk', function () {
+test('is not able to be run in bulk', function (): void {
     $order = Order::make()->paymentStatus(PaymentStatus::Refunded);
 
     $order->save();
@@ -68,7 +68,7 @@ test('is not able to be run in bulk', function () {
     expect($action)->toBeFalse();
 })->skip();
 
-test('can be run by users who can edit orders', function () {
+test('can be run by users who can edit orders', function (): void {
     Role::make('order-editor')->permissions(['access cp', 'view orders entries', 'edit orders entries'])->save();
 
     $user = tap(User::make()->assignRole('order-editor'))->save();
@@ -77,7 +77,7 @@ test('can be run by users who can edit orders', function () {
     expect($this->action->authorize($user, $order))->toBeTrue();
 });
 
-test('cant be run by users who can only view orders', function () {
+test('cant be run by users who can only view orders', function (): void {
     Role::make('order-viewer')->permissions(['access cp', 'view orders entries'])->save();
 
     $user = tap(User::make()->assignRole('order-viewer'))->save();
@@ -86,7 +86,7 @@ test('cant be run by users who can only view orders', function () {
     expect($this->action->authorize($user, $order))->toBeFalse();
 });
 
-test('order can be refunded', function () {
+test('order can be refunded', function (): void {
     Collection::make('orders')->save();
 
     $order = Entry::make()

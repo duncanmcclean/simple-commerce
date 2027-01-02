@@ -6,11 +6,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Statamic\CP\Column;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->fieldtype = new CountryFieldtype;
 });
 
-test('can get index items', function () {
+test('can get index items', function (): void {
     $getIndexItems = $this->fieldtype->getIndexItems(new Request);
 
     expect($getIndexItems instanceof Collection)->toBeTrue();
@@ -23,7 +23,7 @@ test('can get index items', function () {
     ]);
 });
 
-test('can get columns', function () {
+test('can get columns', function (): void {
     $getColumns = (new Invader($this->fieldtype))->getColumns();
 
     expect($getColumns)->toBeArray();
@@ -37,7 +37,7 @@ test('can get columns', function () {
     expect('ISO Code')->toBe($getColumns[1]->label());
 });
 
-test('can return as item array', function () {
+test('can return as item array', function (): void {
     $toItemArray = $this->fieldtype->toItemArray('GB');
 
     expect($toItemArray)->toBeArray();
@@ -48,27 +48,27 @@ test('can return as item array', function () {
     ]);
 });
 
-test('can preprocess index', function () {
+test('can preprocess index', function (): void {
     $preProcessIndex = $this->fieldtype->preProcessIndex('GB');
 
     expect($preProcessIndex)->toBeString();
     expect('United Kingdom')->toBe($preProcessIndex);
 });
 
-test('can preprocess index with no country', function () {
+test('can preprocess index with no country', function (): void {
     $preProcessIndex = $this->fieldtype->preProcessIndex(null);
 
     expect($preProcessIndex)->toBeNull();
 });
 
-test('can preprocess with multiple countries', function () {
+test('can preprocess with multiple countries', function (): void {
     $preProcessIndex = $this->fieldtype->preProcessIndex(['GB', 'US']);
 
     expect($preProcessIndex)->toBeString();
     expect('United Kingdom, United States')->toBe($preProcessIndex);
 });
 
-test('can augment country', function () {
+test('can augment country', function (): void {
     $augment = $this->fieldtype->augment('GB');
 
     expect($augment)->toBeArray();

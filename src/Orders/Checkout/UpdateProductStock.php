@@ -17,7 +17,7 @@ class UpdateProductStock
     public function handle(Order $order, Closure $next)
     {
         $order->lineItems()
-            ->each(function (LineItem $lineItem) {
+            ->each(function (LineItem $lineItem): void {
                 $product = $lineItem->product();
 
                 // Multi-site: Is the Stock field not localised? If so, we want the origin

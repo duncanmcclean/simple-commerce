@@ -93,7 +93,7 @@ class UpdateOrderStatus extends Action
             'reason' => $values['reason'] ?? null,
         ])->filter();
 
-        collect($items)->each(function ($entry) use ($orderStatus, $data) {
+        collect($items)->each(function ($entry) use ($orderStatus, $data): void {
             $order = Order::find($entry->id);
             $order->updateOrderStatus($orderStatus, $data->toArray())->save();
         });
